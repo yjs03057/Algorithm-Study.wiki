@@ -1,5 +1,8 @@
 cc : Algorithmic Problem Solving Strategies
 
+### 2. 문제 해결 개관
+* [2.3](https://github.com/yjs03057/Algorithm-Study/wiki/2.3-%EB%AC%B8%EC%A0%9C%ED%95%B4%EA%B2%B0-%EC%A0%84%EB%9E%B5) 문제 해결 전략
+
 ### 3. 코딩과 디버깅에 관하여
 * [3.3](https://github.com/yjs03057/Algorithm-Study/wiki/3.3-%EC%9E%90%EC%A3%BC%ED%95%98%EB%8A%94-%EC%8B%A4%EC%88%98) 자주하는 실수
 * [3.5](https://github.com/yjs03057/Algorithm-Study/wiki/3.5-%EB%B3%80%EC%88%98-%EB%B2%94%EC%9C%84%EC%9D%98-%EC%9D%B4%ED%95%B4) 변수 범위의 이해
