@@ -13,3 +13,4 @@ cc : Algorithmic Problem Solving Strategies
 * [백준 일곱난쟁이](https://github.com/yjs03057/Algorithm-Study/wiki/%5B%EB%B0%B1%EC%A4%80%5D-%EC%9D%BC%EA%B3%B1-%EB%82%9C%EC%9F%81%EC%9D%B4-_%EA%B3%A0%EB%8B%A4%EA%B2%BD)
 
 #### 배이지
+* [백준 일곱난쟁이, 가르침](https://github.com/yjs03057/Algorithm-Study/wiki/%EB%B0%B0%EC%9D%B4%EC%A7%80-%EB%AC%B8%EC%A0%9C-%EC%A0%95%EB%A6%AC)
