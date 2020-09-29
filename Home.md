@@ -17,6 +17,8 @@ cc : Algorithmic Problem Solving Strategies
 * [백준 단어 나누기](https://github.com/yjs03057/Algorithm-Study/wiki/%5B%EB%B0%B1%EC%A4%80%5D-%EB%8B%A8%EC%96%B4-%EB%82%98%EB%88%84%EA%B8%B0-_%EA%B3%A0%EB%8B%A4%EA%B2%BD)
 * [백준 1,2,3 더하기 4](https://github.com/yjs03057/Algorithm-Study/wiki/%5B%EB%B0%B1%EC%A4%80%5D-1,-2,-3-%EB%8D%94%ED%95%98%EA%B8%B0-4-_%EA%B3%A0%EB%8B%A4%EA%B2%BD)
 * [백준 이친수](https://github.com/yjs03057/Algorithm-Study/wiki/%5B%EB%B0%B1%EC%A4%80%5D-%EC%9D%B4%EC%B9%9C%EC%88%98-_%EA%B3%A0%EB%8B%A4%EA%B2%BD)
+* [백준 퇴사]
+* [백준 동물원](https://github.com/yjs03057/Algorithm-Study/wiki/%5B%EB%B0%B1%EC%A4%80%5D-%EB%8F%99%EB%AC%BC%EC%9B%90-_%EA%B3%A0%EB%8B%A4%EA%B2%BD)
 
 #### 배이지
 * [문제정리](https://github.com/yjs03057/Algorithm-Study/wiki/%EB%B0%B0%EC%9D%B4%EC%A7%80-%EB%AC%B8%EC%A0%9C-%EC%A0%95%EB%A6%AC)
