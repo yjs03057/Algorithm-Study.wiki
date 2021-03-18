@@ -14,4 +14,4 @@ cc : Algorithmic Problem Solving Strategies
 
 #### 배이지
 * [문제정리](https://github.com/yjs03057/Algorithm-Study/wiki/%EB%B0%B0%EC%9D%B4%EC%A7%80-%EB%AC%B8%EC%A0%9C-%EC%A0%95%EB%A6%AC)
-* [문제정리2]
+* [문제정리2](https://github.com/yjs03057/Algorithm-Study/wiki/%EB%AC%B8%EC%A0%9C-%EC%A0%95%EB%A6%AC2)
