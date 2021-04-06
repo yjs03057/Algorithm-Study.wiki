@@ -11,6 +11,7 @@ cc : Algorithmic Problem Solving Strategies
 ### 문제풀이정리
 #### 고다경
 * [문제정리](https://github.com/yjs03057/Algorithm-Study/wiki/%EA%B3%A0%EB%8B%A4%EA%B2%BD-%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC)
+* [문제정리2](https://github.com/yjs03057/Algorithm-Study/wiki/%EA%B3%A0%EB%8B%A4%EA%B2%BD-%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC2-(%EA%B5%AC%ED%98%84-%EB%B8%8C%EB%A3%A8%ED%8A%B8%ED%8F%AC%EC%8A%A4-%EC%8A%A4%ED%83%9D))
 
 #### 배이지
 * [문제정리](https://github.com/yjs03057/Algorithm-Study/wiki/%EB%B0%B0%EC%9D%B4%EC%A7%80-%EB%AC%B8%EC%A0%9C-%EC%A0%95%EB%A6%AC)
