@@ -2041,6 +2041,121 @@ int main() {
 }
 ```
 
+### 굳이 복잡하게 할 필요 없이
+DP[i][j]: 첫 번쨰 집의 색이 i이고 현재 집의 색상이 j 일 때의 경우를 생각하면된다.
+
+```c++
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <cstring>
+using namespace std;
+
+
+// DP[i][0]: i번째 정점이 얼리어답터가 아닐 때, 최소 얼리어답터 수
+// DP[i][1]: i번째 정점이 얼리어답터일 때, 최소 얼리어답터 수
+int DP[1000001][2];
+vector<int> connected[1000001];
+vector<int> tree[1000001];
+int visited[1000001];
+
+
+void tree_made(int num) {
+	visited[num] = 1;
+
+	for (int i = 0; i < connected[num].size(); i++) {
+		int next = connected[num][i];
+		if (visited[next] == 0) {
+			tree[num].push_back(next);
+			tree_made(next);
+		}
+	}
+}
+
+int DFS(int cur, int state) {
+	if (DP[cur][state] != 0)
+		return DP[cur][state];
+
+	if (state == 1) {
+		DP[cur][state] = 1;
+		for (int i = 0; i < tree[cur].size(); i++) {
+			int next = tree[cur][i];
+			// 내가 얼리어답터라면 나랑 연결된 애가 얼리어답터여도 아니여도 된다. 
+			DP[cur][state] += min(DFS(next, 0), DFS(next, 1));
+		}
+	}
+	else {
+		DP[cur][state] = 0;
+		for (int i = 0; i < tree[cur].size(); i++) {
+			int next = tree[cur][i];
+			// 내가 얼리어답터가 아니면 나랑 연결된 애가 무조건 얼리어답터여야한다. 
+			DP[cur][state] += DFS(next, 1);
+		}
+	}
+
+	return DP[cur][state];
+}
+
+int main() {
+	int N, a, b;
+
+	cin >> N;
+
+	for (int i = 0; i < N-1; i++) {
+		cin >> a >> b;
+		connected[a].push_back(b);
+		connected[b].push_back(a);
+	}
+
+	// 트리 만들기
+	tree_made(1);
+	memset(visited, 0, sizeof(visited));
+	memset(DP, 0, sizeof(DP));
+
+	cout << min(DFS(1, 0), DFS(1, 1));
+}
+
+
+#include <iostream>
+using namespace std;
+
+int cost[1001][4];
+int DP[1001][4];
+
+int main() {
+	int N;
+	int answer = 987654321;
+
+	cin >> N;
+
+	for (int i = 1; i <= N; i++) {
+		cin >> cost[i][0] >> cost[i][1] >> cost[i][2];
+	}
+
+	// 1) 첫 번째의 집의 색깔
+	for (int i = 0; i < 3; i++) {
+		// 2) 현재 집의 색깔
+		for (int j = 0; j < 3; j++) {
+			DP[i][j] = 987654321;
+
+			for (int k = 2; k <= N; k++) {
+				DP[k][0] = cost[k][0] + min(DP[k - 1][1], DP[k - 1][2]);
+				DP[k][1] = cost[k][1] + min(DP[k - 1][0], DP[k - 1][2]);
+				DP[k][2] = cost[k][2] + min(DP[k - 1][1], DP[k - 1][0]);
+			}
+
+			for (int k = 0; k < 3; k++) {
+				// 현재 집과 마지막 집의 상태가 다르다면 
+				if (i != k)
+					answer = min(answer, DP[N][k]);
+			}
+		}
+	}
+	cout << answer;
+	return 0;
+}
+```
+
 # 2533 사회망서비스
 
 ### 문제
