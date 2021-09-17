@@ -1717,3 +1717,1130 @@ int main(){
     return 0;
 }
 ```
+
+# 카드 구매하기
+
+### 문제
+요즘 민규네 동네에서는 스타트링크에서 만든 PS카드를 모으는 것이 유행이다.
+
+PS카드는 PS(Problem Solving)분야에서 유명한 사람들의 아이디와 얼굴이 적혀있는 카드이다. 각각의 카드에는 등급을 나타내는 색이 칠해져 있고, 다음과 같이 8가지가 있다.
+
+전설카드
+레드카드
+오렌지카드
+퍼플카드
+블루카드
+청록카드
+그린카드
+그레이카드
+카드는 카드팩의 형태로만 구매할 수 있고, 카드팩의 종류는 카드 1개가 포함된 카드팩, 카드 2개가 포함된 카드팩, ... 카드 N개가 포함된 카드팩과 같이 총 N가지가 존재한다.
+
+민규는 카드의 개수가 적은 팩이더라도 가격이 비싸면 높은 등급의 카드가 많이 들어있을 것이라는 미신을 믿고 있다. 따라서, 민규는 돈을 최대한 많이 지불해서 카드 N개 구매하려고 한다. 카드가 i개 포함된 카드팩의 가격은 Pi원이다.
+
+예를 들어, 카드팩이 총 4가지 종류가 있고, P1 = 1, P2 = 5, P3 = 6, P4 = 7인 경우에 민규가 카드 4개를 갖기 위해 지불해야 하는 금액의 최댓값은 10원이다. 2개 들어있는 카드팩을 2번 사면 된다.
+
+P1 = 5, P2 = 2, P3 = 8, P4 = 10인 경우에는 카드가 1개 들어있는 카드팩을 4번 사면 20원이고, 이 경우가 민규가 지불해야 하는 금액의 최댓값이다.
+
+마지막으로, P1 = 3, P2 = 5, P3 = 15, P4 = 16인 경우에는 3개 들어있는 카드팩과 1개 들어있는 카드팩을 구매해 18원을 지불하는 것이 최댓값이다.
+
+카드 팩의 가격이 주어졌을 때, N개의 카드를 구매하기 위해 민규가 지불해야 하는 금액의 최댓값을 구하는 프로그램을 작성하시오. N개보다 많은 개수의 카드를 산 다음, 나머지 카드를 버려서 N개를 만드는 것은 불가능하다. 즉, 구매한 카드팩에 포함되어 있는 카드 개수의 합은 N과 같아야 한다.
+
+### 입력
+첫째 줄에 민규가 구매하려고 하는 카드의 개수 N이 주어진다. (1 ≤ N ≤ 1,000)
+
+둘째 줄에는 Pi가 P1부터 PN까지 순서대로 주어진다. (1 ≤ Pi ≤ 10,000)
+
+### 출력
+첫째 줄에 민규가 카드 N개를 갖기 위해 지불해야 하는 금액의 최댓값을 출력한다.
+
+### Solution
+* **DP**
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+
+using namespace std;
+
+int main(){
+    int N;
+    int cards[1001];
+    int dp[1001]; //dp[i]: 카드 i개를 살 때 금액의 최댓값
+
+    cin>>N;
+    for(int i=1; i<=N; i++){
+        cin>>cards[i];
+        dp[i] = cards[i];
+    }
+
+    for(int i=2; i<=N; i++){
+        for(int j=i; j>=i/2; j--){
+            dp[i] = max(dp[i], dp[j]+dp[i-j]);
+        }
+    }
+
+    cout<<dp[N];
+
+    return 0;
+}
+```
+
+# 줄어들지 않아
+
+### 문제
+어떤 숫자가 줄어들지 않는다는 것은 그 숫자의 각 자리 수보다 그 왼쪽 자리 수가 작거나 같을 때 이다.
+
+예를 들어, 1234는 줄어들지 않는다. 
+
+줄어들지 않는 4자리 수를 예를 들어 보면 0011, 1111, 1112, 1122, 2223이 있다. 줄어들지 않는 4자리수는 총 715개가 있다.
+
+이 문제에서는 숫자의 앞에 0(leading zero)이 있어도 된다. 0000, 0001, 0002는 올바른 줄어들지 않는 4자리수이다.
+
+n이 주어졌을 때, 줄어들지 않는 n자리 수의 개수를 구하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에 테스트 케이스의 개수 T(1 <= T <= 1,000)이 주어진다. 각 테스트 케이스는 숫자 하나 n으로 이루어져 있다. (1 <= n <= 64)
+
+### 출력
+각 테스트 케이스에 대해 한 줄에 하나씩 줄어들지 않는 n자리 수의 개수를 출력한다.
+
+### Solution
+* **DP**
+* dp[i][j] : j로 시작하는 i자리수
+* dp[i][j] = dp[i-1][j] + ... + dp[i-1][9]
+
+
+|n\시작하는 수| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 2 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 |
+| 3 | 55 | 45 | 36 | 28 | 21 | 15 | 10 | 6 | 3 | 1 |
+
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+int main(){
+
+    int T,n,cur=2;
+    long long dp[65][10];
+    long long ans;
+    memset(dp, 0, sizeof(dp));
+
+    cin>>T;
+    for(int i=0; i<10; i++){
+        dp[1][i] = 1;
+        dp[2][i] = 10-i;
+    }
+
+    for(int i=0; i<T; i++){
+        cin>>n;
+        cur=2;
+        if(!dp[n][0]){
+            while(cur!=n){
+                cur++;
+                if(dp[cur][0]) continue;
+
+                for(int j=0; j<=9; j++){
+                    for(int k=j; k<=9; k++){
+                        dp[cur][j] += dp[cur-1][k];
+                    }
+                }
+            }
+        }
+
+        ans=0;
+        for(int j=0; j<=9; j++){
+            ans += dp[n][j];
+        }
+        cout<<ans<<endl;
+    }
+
+    return 0;
+}
+```
+
+# 알약
+
+### 문제
+70세 박종수 할아버지는 매일 매일 약 반알을 먹는다. 손녀 선영이는 종수 할아버지에게 약이 N개 담긴 병을 선물로 주었다.
+
+첫째 날에 종수는 병에서 약 하나를 꺼낸다. 그 다음, 그 약을 반으로 쪼개서 한 조각은 먹고, 다른 조각은 다시 병에 넣는다.
+
+다음 날부터 종수는 병에서 약을 하나 꺼낸다. (약은 한 조각 전체 일 수도 있고, 쪼갠 반 조각 일 수도 있다) 반 조각이라면 그 약을 먹고, 아니라면 반을 쪼개서 한 조각을 먹고, 다른 조각은 다시 병에 넣는다.
+
+종수는 손녀에게 한 조각을 꺼낸 날에는 W를, 반 조각을 꺼낸 날에는 H 보낸다. 손녀는 할아버지에게 받은 문자를 종이에 기록해 놓는다. 총 2N일이 지나면 길이가 2N인 문자열이 만들어지게 된다. 이때, 가능한 서로 다른 문자열의 개수는 총 몇 개일까?
+
+### 입력
+입력은 최대 1000개의 테스트 케이스로 이루어져 있다. 각 테스트 케이스는 한 줄이며, 병에 들어있는 약의 개수 N ≤ 30 가 주어진다.
+
+입력의 마지막 줄에는 0이 하나 주어진다.
+
+### 출력
+각 테스트 케이스에 대해서 가능한 문자열의 개수를 출력한다.
+
+
+### Solution
+* **DP**
+* 1차 접근법
+```
+1. N-1 문자열 S에서 WH+S , S+WH , W+S+H 이렇게 되지 않을까
+2. 그런데, WHWHWH 같은 문자는 S+WH == WH+S  
+```
+
+* 2차 접근법
+```
+"카탈란 수"라는 수열이였음
+C1 = C0 + C0
+C2 = C0C1 + C1C0
+C3 = C0C2 + C1+C1 + C2C0
+... 
+
+이용해서 풀었다!
+```
+
+```c++
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+
+int main(){
+    int N,i=2;
+    long long dp[31];
+    memset(dp, 0, sizeof(dp));
+
+    cin >> N;
+    //N이 하나 증가할 때마다 'W','H'가 순서 유지하며 추가됨.
+    //1->2->5->14->?->132
+    dp[0]=0, dp[1]=1, dp[2]=2;
+
+    while(N!=0){
+        if(dp[N]>0){
+            cout<<dp[N]<<endl;
+        }
+        else{
+            i=2;
+            while(N!=i){
+                i++;
+                if(dp[i]) continue;
+                dp[i] = (dp[i-1]-1)*3+2;
+            }
+            cout<<dp[N]<<endl;
+        }
+
+        cin>>N;
+    }
+
+    return 0;
+}
+```
+
+# RGB거리-2
+
+### 문제
+RGB거리에는 집이 N개 있다. 거리는 선분으로 나타낼 수 있고, 1번 집부터 N번 집이 순서대로 있다.
+
+집은 빨강, 초록, 파랑 중 하나의 색으로 칠해야 한다. 각각의 집을 빨강, 초록, 파랑으로 칠하는 비용이 주어졌을 때, 아래 규칙을 만족하면서 모든 집을 칠하는 비용의 최솟값을 구해보자.
+
+* 1번 집의 색은 2번, N번 집의 색과 같지 않아야 한다.
+* N번 집의 색은 N-1번, 1번 집의 색과 같지 않아야 한다.
+* i(2 ≤ i ≤ N-1)번 집의 색은 i-1, i+1번 집의 색과 같지 않아야 한다.
+
+# 입력
+첫째 줄에 집의 수 N(2 ≤ N ≤ 1,000)이 주어진다. 둘째 줄부터 N개의 줄에는 각 집을 빨강, 초록, 파랑으로 칠하는 비용이 1번 집부터 한 줄에 하나씩 주어진다. 집을 칠하는 비용은 1,000보다 작거나 같은 자연수이다.
+
+# 출력
+첫째 줄에 모든 집을 칠하는 비용의 최솟값을 출력한다.
+
+### Solution
+* **DP**
+
+```c++
+#include <iostream>
+using namespace std;
+int main(){
+
+    int N, ans=987654321;
+    int arr[1001][4];
+    int dp[1001][4]; //[집 번호][색]
+
+    cin>>N;
+    for(int i=1; i<=N; i++){
+        for(int j=1; j<=3; j++){
+            cin>>arr[i][j];
+        }
+    }
+
+    for(int i=1; i<=3; i++){
+        for(int j=1; j<=3; j++){
+            dp[1][j] = 987654321;
+        }
+        dp[1][i] = arr[1][i];
+
+        for(int k=2; k<=N; k++){
+            dp[k][1] = arr[k][1] + min(dp[k-1][3], dp[k-1][2]);
+            dp[k][2] = arr[k][2] + min(dp[k-1][1], dp[k-1][3]);
+            dp[k][3] = arr[k][3] + min(dp[k-1][2], dp[k-1][1]);
+        }
+
+        for(int k=1; k<=3; k++){
+            if(i != k) ans = min(ans, dp[N][k]);
+        }
+    }
+
+    cout<<ans;
+
+    return 0;
+}
+```
+
+# 스티커
+
+### 문제
+상근이의 여동생 상냥이는 문방구에서 스티커 2n개를 구매했다. 스티커는 그림 (a)와 같이 2행 n열로 배치되어 있다. 상냥이는 스티커를 이용해 책상을 꾸미려고 한다.
+
+상냥이가 구매한 스티커의 품질은 매우 좋지 않다. 스티커 한 장을 떼면, 그 스티커와 변을 공유하는 스티커는 모두 찢어져서 사용할 수 없게 된다. 즉, 뗀 스티커의 왼쪽, 오른쪽, 위, 아래에 있는 스티커는 사용할 수 없게 된다.
+
+![](https://www.acmicpc.net/upload/images/sticker.png)
+
+모든 스티커를 붙일 수 없게된 상냥이는 각 스티커에 점수를 매기고, 점수의 합이 최대가 되게 스티커를 떼어내려고 한다. 먼저, 그림 (b)와 같이 각 스티커에 점수를 매겼다. 상냥이가 뗄 수 있는 스티커의 점수의 최댓값을 구하는 프로그램을 작성하시오. 즉, 2n개의 스티커 중에서 점수의 합이 최대가 되면서 서로 변을 공유 하지 않는 스티커 집합을 구해야 한다.
+
+위의 그림의 경우에 점수가 50, 50, 100, 60인 스티커를 고르면, 점수는 260이 되고 이 것이 최대 점수이다. 가장 높은 점수를 가지는 두 스티커 (100과 70)은 변을 공유하기 때문에, 동시에 뗄 수 없다.
+
+### 입력
+첫째 줄에 테스트 케이스의 개수 T가 주어진다. 각 테스트 케이스의 첫째 줄에는 n (1 ≤ n ≤ 100,000)이 주어진다. 다음 두 줄에는 n개의 정수가 주어지며, 각 정수는 그 위치에 해당하는 스티커의 점수이다. 연속하는 두 정수 사이에는 빈 칸이 하나 있다. 점수는 0보다 크거나 같고, 100보다 작거나 같은 정수이다. 
+
+### 출력
+각 테스트 케이스 마다, 2n개의 스티커 중에서 두 변을 공유하지 않는 스티커 점수의 최댓값을 출력한다.
+
+### Solution
+* **DP**
+* dp배열에서 현재 스티커 포함할 때, 아닐 때 나눠서 계산
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+using namespace std;
+int main(){
+
+    int t, n, ans=0;
+    int arr[4][100000];
+    int dp[4][100000][2]; // 0: 포함X, 1: 포함O
+
+    cin>>t;
+    for(int tc=0; tc<t; tc++){
+        cin>>n;
+        memset(arr, 0, sizeof(arr));
+        memset(dp, 0, sizeof(dp));
+        ans=0;
+
+        for(int i=1; i<=2; i++){
+            for(int j=1; j<=n; j++){
+                cin>>arr[i][j];
+            }
+        }
+
+        //DP
+        for(int j=1; j<=n; j++){
+            for(int i=1; i<=2; i++){
+                if(i==1){
+                    dp[i][j][1] = max(dp[i][j][1], dp[i][j-1][0]+arr[i][j]);
+                    dp[i][j][1] = max(dp[i][j][1], dp[i+1][j-1][1]+arr[i][j]);
+
+                    dp[i][j][0] = max(dp[i][j][0], dp[i][j-1][1]);
+                    dp[i][j][0] = max(dp[i][j][0], dp[i][j-1][0]);
+                    dp[i][j][0] = max(dp[i][j][0], dp[i+1][j-1][1]);
+                    dp[i][j][0] = max(dp[i][j][0], dp[i+1][j-1][0]);
+                }
+                else{
+                    dp[i][j][1] = max(dp[i][j][1], dp[i-1][j-1][0]+arr[i][j]);
+                    dp[i][j][1] = max(dp[i][j][1], dp[i][j-1][0]+arr[i][j]);
+
+                    dp[i][j][0] = max(dp[i][j][0], dp[i][j-1][1]);
+                    dp[i][j][0] = max(dp[i][j][0], dp[i][j-1][0]);
+                    dp[i][j][0] = max(dp[i][j][0], dp[i-1][j][1]);
+                    dp[i][j][0] = max(dp[i][j][0], dp[i-1][j][0]);
+                }
+            }
+        }
+
+        ans = max(dp[2][n][0], dp[2][n][1]);
+        cout<<ans<<endl;
+
+    }
+
+    return 0;
+ }
+```
+
+# 암호코드
+
+### 문제
+상근이와 선영이가 다른 사람들이 남매간의 대화를 듣는 것을 방지하기 위해서 대화를 서로 암호화 하기로 했다. 그래서 다음과 같은 대화를 했다.
+
+* 상근: 그냥 간단히 암호화 하자. A를 1이라고 하고, B는 2로, 그리고 Z는 26으로 하는거야.
+* 선영: 그럼 안돼. 만약, "BEAN"을 암호화하면 25114가 나오는데, 이걸 다시 글자로 바꾸는 방법은 여러 가지가 있어.
+* 상근: 그렇네. 25114를 다시 영어로 바꾸면, "BEAAD", "YAAD", "YAN", "YKD", "BEKD", "BEAN" 총 6가지가 나오는데, BEAN이 맞는 단어라는건 쉽게 알수 있잖아?
+* 선영: 예가 적절하지 않았네 ㅠㅠ 만약 내가 500자리 글자를 암호화 했다고 해봐. 그 때는 나올 수 있는 해석이 정말 많은데, 그걸 언제 다해봐?
+* 상근: 얼마나 많은데?
+* 선영: 구해보자!
+
+어떤 암호가 주어졌을 때, 그 암호의 해석이 몇 가지가 나올 수 있는지 구하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에 5000자리 이하의 암호가 주어진다. 암호는 숫자로 이루어져 있다.
+
+### 출력
+나올 수 있는 해석의 가짓수를 구하시오. 정답이 매우 클 수 있으므로, 1000000으로 나눈 나머지를 출력한다.
+
+암호가 잘못되어 암호를 해석할 수 없는 경우에는 0을 출력한다.
+
+### Solution
+* **DP**
+```
+* 처음엔 모든 가지 수를 vector에 저장하고, size를 출력하려고 하다보니 메모리 초과가 났다!
+(벡터에 1000000만큼 저장이 안 되기 때문)
+* DP 배열에 가짓수를 저장하는 방식을 선택
+* 바로 끝 자리가 1자리 숫자면, 1자리와 2자리 케이스 생성 가능
+* 바로 끝 자리가 2자리 숫자면, 1자리 케이스로만 생성 가능
+ex) 2 5 1 1 4
+2 -> 2,5 or 25
+2,5 -> 2,5,1 or 2, 51 (51은 범위 벗어나서 탈락)
+25 -> 25, 1
+
+dp[n][0] : 1자리
+dp[n][1] : 2자리
+
+```
+
+```c++
+//2011
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+int mod = 1000000;
+
+int main(){
+    //A = 65, Z = 90
+    int size;
+    string input;
+    int dp[5001][2]; //가지 수 저장 -> 0: 1자리, 1: 2자리
+    memset(dp, 0, sizeof(dp));
+
+    cin>>input;
+    size = input.size();
+
+    if(input[0]-'0' == 0){
+        cout<<0;
+        return 0;
+    }
+
+    dp[0][0] = 1;
+    for(int i=1; i<size; i++){
+        //바로 앞이 1자리 숫자: input[i-1] -> 1자리 or 2자리
+        //바로 앞이 2자리 숫자 -> 1자리
+
+        if(input[i]-'0' !=0){
+            // 1 -> 1
+            dp[i][0] += (dp[i-1][0])%mod;
+            // 2 -> 1
+            dp[i][0] += (dp[i-1][1])%mod;
+        }
+        // 1 -> 2
+        int next = (input[i-1]-'0')*10+(input[i]-'0');
+        if(next>=1 && next<=26) dp[i][1] += (dp[i-1][0])%mod;
+
+    }
+
+    cout<< (dp[size-1][0]+dp[size-1][1])%mod<<endl;
+
+    return 0;
+}
+
+```
+
+# 벼락치기
+
+### 문제
+ChAOS(Chung-ang Algorithm Organization and Study) 회장이 되어 일이 많아진 준석이는 시험기간에도 일 때문에 공부를 하지 못하다가 시험 전 날이 되어버리고 말았다. 다행히도 친절하신 교수님께서 아래와 같은 힌트를 시험 전에 공지해 주셨다. 내용은 아래와 같다.
+
+여러 단원을 융합한 문제는 출제하지 않는다.
+한 단원에 한 문제를 출제한다. 단, 그 단원에 모든 내용을 알고 있어야 풀 수 있는 문제를 낼 것이다.
+이런 두가지 힌트와 함께 각 단원 별 배점을 적어 놓으셨다. 어떤 단원의 문제를 맞추기 위해서는 그 단원의 예상 공부 시간만큼, 혹은 그보다 더 많이 공부하면 맞출 수 있다고 가정하자. 이때, ChAOS 회장 일로 인해 힘든 준석이를 위하여 남은 시간 동안 공부해서 얻을 수 있는 최대 점수를 구하는 프로그램을 만들어 주도록 하자.
+
+### 입력
+첫째 줄에는 이번 시험의 단원 개수 N(1 ≤ N ≤ 100)과 시험까지 공부 할 수 있는 총 시간 T(1 ≤ T ≤ 10000)가 공백을 사이에 두고 주어진다.
+
+둘째 줄부터 N 줄에 걸쳐서 각 단원 별 예상 공부 시간 K(1 ≤ K ≤ 1000)와 그 단원 문제의 배점 S(1 ≤ S ≤ 1000)가 공백을 사이에 두고 주어진다.
+
+### 출력
+첫째 줄에 준석이가 얻을 수 있는 최대 점수를 출력한다.
+
+### Solution
+* **DP(배낭 문제)**
+* dp[i][j] = j시간 동안, i번째 과목까지 공부햇을 때, 최대 점수
+
+* Value(여기서는 점수)를 분할하지 못 하기 때문에 DP
+* Value를 분할할 수 있다면, Greedy로 풀어야 함.
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+using namespace std;
+
+int N,T,K,S;
+vector<pair<int,int>> classes;
+int dp[100][10001]; //dp[i][j]: j시간 동안, i번째 과목까지 공부햇을 때, 최대 점수
+int main(){
+    memset(dp, 0, sizeof(dp));
+
+    cin>>N>>T;
+    classes.push_back({0,0});
+    for(int i=0; i<N; i++){
+        cin>>K>>S; //공부시간, 배점
+        classes.push_back({K,S});
+    }
+
+    for(int i=1; i<=N; i++){
+        for(int j=0; j<=T; j++){
+            if(classes[i].first>j){
+                dp[i][j] = dp[i-1][j];
+                continue;
+            }
+            dp[i][j] = max(dp[i-1][j], dp[i-1][j-classes[i].first]+classes[i].second);
+        }
+    }
+
+    cout<<dp[N][T];
+
+    return 0;
+}
+```
+
+# 문자판
+
+[백준2186](https://www.acmicpc.net/problem/2186)
+
+### Solution
+* **DFS&DP(메모이제이션)**
+* DFS와 메모이제이션
+* 방문했던 칸을 또 방문할 수 있기 때문에 dp[x][y][idx] -> idx 칸도 필요
+
+* 처음엔 BFS 방식으로 했더니, 방문했던 칸을 또 방문할 수 있다는 점에서 막힘
+
+```c++
+#include <iostream>
+#include <cstring>
+#include <algorithm>
+using namespace std;
+
+int N,M,K;
+string map[101];
+string word;
+int dp[101][101][101];
+int route[4][2] = {{-1,0},{1,0},{0,1},{0,-1}};
+
+int DFS(int x, int y, int idx){
+    int dx,dy;
+
+    if(dp[x][y][idx] != -1) return dp[x][y][idx]; // -1이 아니라는 것은 이미 탐색한 지점으로 그냥 dp값 리턴
+    if(idx==word.size()) return 1;
+
+    dp[x][y][idx]=0; // -> 이미 탐색한 지점은 최소 0 값을 갖게 됨
+    for(int i=0; i<4; i++){
+        for(int j=1; j<=K; j++){
+            dx=x+route[i][0]*j, dy=y+route[i][1]*j;
+            if(dx<0||dy<0||dx>=N||dy>=M) continue;
+            if(map[dx][dy]==word[idx]){
+                dp[x][y][idx] += DFS(dx,dy,idx+1);
+            }
+        }
+    }
+
+    return dp[x][y][idx];
+}
+
+int main(){
+    int ans=0;
+    memset(dp,-1,sizeof(dp));
+
+    cin>>N>>M>>K;
+    for(int i=0; i<N; i++){
+        cin>>map[i];
+    }
+    cin>>word;
+
+    for(int i=0; i<N; i++){
+        for(int j=0; j<M; j++){
+            if(map[i][j]==word[0]){
+                ans += DFS(i,j,1);
+            }
+        }
+    }
+
+    cout<<ans;
+
+    return 0;
+}
+```
+
+# 신나는 함수 실행
+
+[백준9184](https://www.acmicpc.net/problem/9184)
+
+### Solution
+* **DP**
+* 재귀를 이용한 DP 메모이제이션 기초 문제
+
+```c++
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+
+int a,b,c;
+int dp[21][21][21];
+
+int w(int a, int b, int c){
+    if(a<=0 || b<=0 || c<=0) return 1;
+    if(a>20 || b>20 || c>20) return w(20,20,20);
+    if(dp[a][b][c]!=-1) return dp[a][b][c];
+
+    if(a<b && b<c){
+        dp[a][b][c] = w(a,b,c-1) + w(a,b-1,c-1) - w(a,b-1,c);
+        return dp[a][b][c];
+    }
+    dp[a][b][c] = w(a-1,b,c) + w(a-1,b-1,c) + w(a-1,b,c-1) - w(a-1,b-1,c-1);
+
+    return dp[a][b][c];
+}
+int main(){
+    memset(dp,-1,sizeof(dp));
+    for(int i=0; i<21; i++){
+        for(int j=0; j<21; j++){
+            dp[0][i][j] = 1;
+            dp[i][0][j] = 1;
+            dp[i][j][0] = 1;
+        }
+    }
+
+    while(1){
+        cin>>a>>b>>c;
+        if(a==-1 && b==-1 && c==-1) break;
+
+        cout<<"w("<<a<<", "<<b<<", "<<c<<") = "<<w(a,b,c)<<endl;
+    }
+    
+    return 0;
+}
+```
+
+# 카우버거 알바생
+
+[백준17208](https://www.acmicpc.net/problem/17208)
+
+### Solution
+* **DP(배낭문제)**
+
+```
+dp[i][x][y] = max(dp[i-1][x][y], dp[i-1][x-orders[i][0]][y-orders[i][1]]+1);
+
+-> 여기서 orders[i-1] value를 빼고 있어서 계속 틀렸다.
+
+=> 현재 갖고 있는 value도 포함될 수 있는지 알기 위해서는 orders[i]를 빼주어야 함!!
+```
+
+```c++
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+
+int N,M,K;
+int orders[101][2];
+int dp[101][301][301];
+//dp[a][b][c]: a번째 주문을 처리, b는 최대 치즈버거, c는 최대 감자튀김 => 최대 해결 주문 수
+
+int main(){
+    memset(dp,0,sizeof(dp));
+
+    cin>>N>>M>>K;
+    for(int i=1; i<=N; i++){
+        cin>>orders[i][0]>>orders[i][1]; //치즈버거, 감자튀김
+    }
+
+    for(int i=1; i<=N; i++){
+        for(int x=0; x<=M; x++){
+            for(int y=0; y<=K; y++){
+                if(orders[i][0]>x || orders[i][1]>y){
+                    dp[i][x][y] = dp[i-1][x][y];
+                    continue;
+                }
+                dp[i][x][y] = max(dp[i-1][x][y], dp[i-1][x-orders[i][0]][y-orders[i][1]]+1);
+            }
+        }
+    }
+
+    cout<<dp[N][M][K];
+
+    return 0;
+}
+```
+
+# 사탕 가게
+
+[백준4781](https://www.acmicpc.net/problem/4781)
+
+### Solution
+* **DP(배낭 문제)**
+* 다른 배낭 문제와의 차이점 -> 동일한 아이템을 여러 번 집어넣을 수 있다는 점!
+
+1. 처음 시도한 코드
+* dp[i][j]: 최대 j가격, i번째 사탕 종류까지 고려할 때 최대 칼로리
+* 시간 초과
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+using namespace std;
+int n; //사탕 종류 수
+float m; //돈의 양
+vector<pair<int,int>> candies; //<칼로리,가격*100>
+int dp[5001][10001]; // dp[i][j]: 최대 j가격, i번째 사탕 종류까지 고려할 때 최대 칼로리
+int main(){
+    int c;
+    float p;
+
+    while(1){
+        memset(dp, 0, sizeof(dp));
+        candies.clear();
+        cin>>n>>m;
+        if(n==0 && m==0.00) return 0;
+
+        candies.push_back({0,0});
+        for(int i=0; i<n; i++){
+            cin>>c>>p;
+            candies.push_back({c,p*100}); //칼로리, 가격
+        }
+
+        for(int i=1; i<=n; i++){
+            for(int j=0; j<=(int)m*100; j++){
+                dp[i][j] = max(dp[i][j], dp[i-1][j]);
+                if(candies[i].second>j) continue;
+
+                dp[i][j] = max(dp[i][j],
+                               dp[i][j-candies[i].second]+candies[i].first);
+
+            }
+        }
+        cout<<dp[n][(int)m*100]<<endl;
+    }
+
+    return 0;
+}
+```
+
+2. 다음 시도
+* 정답
+* [float, double](https://www.acmicpc.net/board/view/63498)
+* 위의 글과는 다르게 float도 +0.5해서야 정답
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+int n; //사탕 종류 수
+float m; //돈의 양
+int candies[5001][2]; //칼로리,가격
+int dp[10001]; // dp[i]: 최대 i가격일 때, 최대 칼로리
+int main(){
+    int c,money;
+    float p;
+
+    while(1){
+        memset(dp, 0, sizeof(dp));
+        memset(candies, 0, sizeof(candies));
+        cin>>n>>m;
+        if(n==0 && m==0.00) return 0;
+        money = (int)(m*100+0.5);
+
+        for(int i=1; i<=n; i++){
+            cin>>c>>p;
+            candies[i][0] = c; //칼로리
+            candies[i][1] = (int)(p*100+0.5); //가격
+        }
+
+        for(int j=1; j<=n; j++){ //사탕 종류 차근차근 고려
+            for(int i=candies[j][1]; i<=money; i++) {
+                if (candies[j][1] > i) continue;
+                dp[i] = max(dp[i], dp[i - candies[j][1]] + candies[j][0]);
+            }
+        }
+
+        cout<<dp[money]<<endl;
+    }
+
+    return 0;
+}
+```
+
+# LCS
+
+[백준9251](https://www.acmicpc.net/problem/9251)
+
+### Solution
+* 일치하는 글자를 찾았을 경우, dp[i][j] = dp[i-1][j-1]+1; //바로 이전 글자들까지만 확인했을 때+1
+* 그 외, 그냥 최댓값 가져가기 max(dp[i][j-1],dp[i-1][j])
+
+<img src="https://github.com/yjs03057/Algorithm-Study/blob/master/tmp_img/IMG_89D466C24712-1.jpeg" height="500px" width="300px">
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+int main(){
+    string A,B;
+    int dp[1001][1001]; //A의 i번째 글자, B의 j번째 글자 비교했을 때 LCS의 길이
+    memset(dp,0,sizeof(dp));
+
+    cin>>A>>B;
+
+    for(int i=1; i<=A.size(); i++){
+        for(int j=1; j<=B.size(); j++){
+            if(A[i-1]==B[j-1]){
+                dp[i][j] = dp[i-1][j-1]+1;
+            }
+            else{
+                dp[i][j] = max(dp[i][j-1],dp[i-1][j]);
+            }
+        }
+    }
+
+    cout<<dp[A.size()][B.size()];
+
+    return 0;
+}
+
+```
+
+# 가장 긴 증가하는 부분 수열 4
+
+[백준14002](https://www.acmicpc.net/problem/14002)
+
+### Solution
+* **DP**
+* **LIS**
+
+1. 1차 도전
+* 반례 발견
+```
+11
+1 2 999 1000 13 14 15 16 3 4 5
+```
+
+```c++
+#include <iostream>
+#include <vector>
+using namespace std;
+int main(){
+    vector<int> A;
+    vector<vector<int>> dp; //부분수열 연결
+    int N,tmp;
+
+    cin>>N;
+    for(int i=0; i<N; i++){
+        cin>>tmp;
+        A.push_back(tmp);
+    }
+
+    vector<int> v;
+    v.push_back(A[0]);
+    dp.push_back(v);
+
+    for(int i=1; i<N; i++){
+        v.clear();
+        v = dp[i-1];
+        tmp = v.size();
+        for(int j=tmp-1; j>=0; j--){
+            if(v[j]>=A[i]) v.pop_back();
+            else break;
+        }
+
+        v.push_back(A[i]);
+        if(tmp < v.size()) dp.push_back(v);
+        else if(tmp==v.size()){
+            if(A[i]<dp[i-1][tmp-1]) dp.push_back(v);
+            else dp.push_back(dp[i-1]);
+        }
+        else dp.push_back(dp[i-1]); //이전 부분 수열이 더 길다면 가져가기
+    }
+
+    cout<<dp[N-1].size()<<endl;
+    for(int i=0; i<dp[N-1].size(); i++){
+        cout<<dp[N-1][i]<<' ';
+    }
+
+    return 0;
+}
+```
+
+2. 2차 도전
+
+```c++
+#include <iostream>
+#include <cstring>
+#include <stack>
+using namespace std;
+int main(){
+    int A[1000];
+    int dp[1000][2]; //dp[i][0]: max_cnt, dp[i][1]: 바로 전 index (역추적 위해)
+    int N,ans=0,idx=0;
+    stack<int> s;
+    memset(dp, 0, sizeof(dp));
+
+    cin>>N;
+    for(int i=0; i<N; i++) cin>>A[i];
+
+    dp[0][0]=1, dp[0][1]=-1;
+    for(int i=1; i<N; i++){
+        dp[i][0]=1;
+        dp[i][1]=-1;
+        for(int j=i-1; j>=0; j--){
+            if(A[j]<A[i] && dp[i][0]<dp[j][0]+1){
+                dp[i][0] = dp[j][0]+1;
+                dp[i][1] = j;
+            }
+        }
+        if(ans<dp[i][0]){
+            ans = dp[i][0];
+            idx = i; //가장 긴 길이 부분수열 마지막 인덱스
+        }
+    }
+
+    if(!ans) ans=1;
+    cout<<ans<<endl;
+    while(1){ //idx부터 시작하여 역추적
+        if(idx==-1) break;
+        s.push(A[idx]); //순서대로 stack에 넣어주기
+        idx = dp[idx][1];
+    }
+    while(!s.empty()){
+        cout<<s.top()<<' ';
+        s.pop();
+    }
+
+    return 0;
+}
+```
+
+# 최단경로
+
+[백준1753](https://www.acmicpc.net/problem/1753)
+
+### Solution
+* **다익스트라**
+* 우선순위 큐 이용
+
+1. 1차 도전
+* queue 사용한 다익스트라
+* => 시간초과
+
+```c++
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <queue>
+using namespace std;
+
+int V,E,K;
+vector<pair<int,int>> roads[20001]; //roads[시작점]: <가중치, 도착점>
+int ans[20001];
+queue<pair<int,int>> pq; // <가중치, 도착점>
+int main(){
+    int u,v,w,new_w;
+
+    cin>>V>>E;
+    cin>>K;
+    for(int i=1; i<=V; i++) ans[i]=987654321; //초기화
+
+    for(int i=0; i<E; i++){
+        cin>>u>>v>>w;
+        roads[u].push_back({w,v});
+    }
+
+    for(int i=1; i<=V; i++){
+        if(i==K){ //시작점과 동일한 도착지
+            ans[i]=0;
+            continue;
+        }
+       // cout<<endl<<"i: "<<i<<endl;
+        pq.push({0,K}); //시작
+        while(!pq.empty()){
+            w = pq.front().first;
+            u = pq.front().second;
+            pq.pop();
+            //출력
+            //cout<<"w: "<<w<<" u: "<<u<<endl;
+
+            if(u==i){
+                ans[i] = min(ans[i],w);
+            }
+
+            for(int j=0; j<roads[u].size(); j++){
+                new_w = roads[u][j].first;
+                v = roads[u][j].second;
+                if(w+new_w < ans[v]){
+                    ans[v] = w+new_w;
+                    pq.push({ans[v], v});
+                }
+            }
+        }
+    }
+
+    for(int i=1; i<=V; i++){
+        if(ans[i]==987654321){
+            cout<<"INF"<<endl;
+            continue;
+        }
+        cout<<ans[i]<<endl;
+    }
+
+    return 0;
+}
+```
+
+2. 2차 도전
+* priority_queue는 내림차순으로 정렬되므로 가중치에 -를 곱하여 저장해야 함.
+* 기본적인 시간초과 해결법
+   * ios::sync_with_stdio(false); cin.tie(0);
+   * endl -> '\n'
+* => 시간초과
+
+```c++
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <queue>
+using namespace std;
+
+int V,E,K;
+vector<pair<int,int>> roads[20001]; //roads[시작점]: <가중치, 도착점>
+int ans[20001];
+priority_queue<pair<int,int>> pq; // <가중치, 도착점>
+int main(){
+    ios::sync_with_stdio(false); cin.tie(0);
+
+    int u,v,w,new_w;
+
+    cin>>V>>E;
+    cin>>K;
+    for(int i=1; i<=V; i++) ans[i]=987654321; //초기화
+
+    for(int i=0; i<E; i++){
+        cin>>u>>v>>w;
+        roads[u].push_back({w,v});
+    }
+
+    for(int i=1; i<=V; i++){
+        if(i==K){ //시작점과 동일한 도착지
+            ans[i]=0;
+            continue;
+        }
+        pq.push({0,K}); //시작
+        while(!pq.empty()){
+            w = -pq.top().first;
+            u = pq.top().second;
+            pq.pop();
+
+            if(ans[u]<w) continue;
+
+            for(int j=0; j<roads[u].size(); j++){
+                new_w = roads[u][j].first;
+                v = roads[u][j].second;
+                if(w+new_w < ans[v]){
+                    ans[v] = w+new_w;
+                    pq.push({-(w+new_w), v});
+                }
+            }
+        }
+    }
+
+    for(int i=1; i<=V; i++){
+        if(ans[i]==987654321){
+            cout<<"INF"<<'\n';
+            continue;
+        }
+        cout<<ans[i]<<'\n';
+    }
+
+    return 0;
+}
+```
+
+3. 3차 도전
+* for문으로 도착점마다 pq를 돌 필요 없었음.
+* => AC
+
+``` c++
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <queue>
+using namespace std;
+
+int V,E,K;
+vector<pair<int,int>> roads[20001]; //roads[시작점]: <가중치, 도착점>
+int ans[20001];
+priority_queue<pair<int,int>> pq; // <가중치, 도착점>
+int main(){
+    ios::sync_with_stdio(false); cin.tie(0);
+
+    int u,v,w,new_w;
+
+    cin>>V>>E;
+    cin>>K;
+    for(int i=1; i<=V; i++) ans[i]=987654321; //초기화
+
+    for(int i=0; i<E; i++){
+        cin>>u>>v>>w;
+        roads[u].push_back({w,v});
+    }
+
+    ans[K]=0; //시작점과 동일한 도착지
+
+    pq.push({0,K}); //시작
+    while(!pq.empty()){
+        w = -pq.top().first;
+        u = pq.top().second;
+        pq.pop();
+
+        if(ans[u]<w) continue;
+
+        for(int j=0; j<roads[u].size(); j++){
+            new_w = roads[u][j].first;
+            v = roads[u][j].second;
+            if(w+new_w < ans[v]){
+                ans[v] = w+new_w;
+                pq.push({-ans[v], v});
+            }
+        }
+    }
+
+    for(int i=1; i<=V; i++){
+        if(ans[i]==987654321){
+            cout<<"INF"<<'\n';
+            continue;
+        }
+        cout<<ans[i]<<'\n';
+    }
+
+    return 0;
+}
+```
