@@ -1,7 +1,5 @@
 ## 목차
 
-***
-
 * [메모이제이션](#메모이제이션)
 * [백준 1,2,3 더하기 4](#1,2,3-더하기-4)
 * [백준 이친수](#이친수)
@@ -312,5 +310,466 @@ int main() {
 	cout << MAX_INT << endl;
 
 	return 0;
+}
+```
+
+# 전깃줄
+
+### 문제
+두 전봇대 A와 B 사이에 하나 둘씩 전깃줄을 추가하다 보니 전깃줄이 서로 교차하는 경우가 발생하였다. 합선의 위험이 있어 이들 중 몇 개의 전깃줄을 없애 전깃줄이 교차하지 않도록 만들려고 한다.
+
+예를 들어, <그림 1>과 같이 전깃줄이 연결되어 있는 경우 A의 1번 위치와 B의 8번 위치를 잇는 전깃줄, A의 3번 위치와 B의 9번 위치를 잇는 전깃줄, A의 4번 위치와 B의 1번 위치를 잇는 전깃줄을 없애면 남아있는 모든 전깃줄이 서로 교차하지 않게 된다.
+
+![](https://www.acmicpc.net/upload/images/i7Wn4h3qIiezi.jpg)
+
+전깃줄이 전봇대에 연결되는 위치는 전봇대 위에서부터 차례대로 번호가 매겨진다. 전깃줄의 개수와 전깃줄들이 두 전봇대에 연결되는 위치의 번호가 주어질 때, 남아있는 모든 전깃줄이 서로 교차하지 않게 하기 위해 없애야 하는 전깃줄의 최소 개수를 구하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에는 두 전봇대 사이의 전깃줄의 개수가 주어진다. 전깃줄의 개수는 100 이하의 자연수이다. 둘째 줄부터 한 줄에 하나씩 전깃줄이 A전봇대와 연결되는 위치의 번호와 B전봇대와 연결되는 위치의 번호가 차례로 주어진다. 위치의 번호는 500 이하의 자연수이고, 같은 위치에 두 개 이상의 전깃줄이 연결될 수 없다.
+
+### 출력
+첫째 줄에 남아있는 모든 전깃줄이 서로 교차하지 않게 하기 위해 없애야 하는 전깃줄의 최소 개수를 출력한다.
+
+### Solution
+* **다이나믹 프로그래밍**
+* A를 기준으로 오름차순 Sort -> B도 오름차순이어야 전깃줄이 겹치지 않음.
+* LIS로 푸는 것!! LIS 이젠 공부 좀 하자....
+
+```c++
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+int sortArr(const pair<int,int> &a, const pair<int,int> &b){
+
+    return a.first < b.first;
+}
+int main(){
+
+    int n,x,y,ans=1;
+    vector<pair<int,int>> arr(501);
+
+    cin>>n;
+    int dp[100];
+    fill_n(dp,n,1);
+
+    for(int i=0; i<n; i++){
+        cin>>x>>y;
+        arr[i] = make_pair(x,y);
+    }
+
+    //A를 기준으로 정렬
+    sort(arr.begin(), arr.begin()+n, sortArr);
+
+    int size=0;
+    for(int i=1; i<n; i++){
+        for(int j=i-1; j>=0; j--){
+            if(arr[j].second<arr[i].second){    //오름차순인지 확인
+                dp[i] = max(dp[i],dp[j]+1);
+            }
+            ans = max(ans, dp[i]);
+        }
+    }
+
+    cout<<n - ans<<endl;
+
+    return 0;
+}
+```
+
+```java
+import java.util.*;
+
+public class Main {
+
+    public static void main(String[] args) {
+        // write your code here
+        int n,x,y,ans=1;
+
+        Scanner sc = new Scanner(System.in);
+        Vector<Pair> arr = new Vector<>();
+        Vector<Integer> v = new Vector<>();
+
+        n = sc.nextInt();
+        int[] dp = new int[100];
+        for(int i=0; i<100; i++) dp[i]=1;
+
+        for(int i=0; i<n; i++){
+            x = sc.nextInt();
+            y = sc.nextInt();
+            Pair p = new Pair(x,y);
+            arr.add(p);
+        }
+
+        //정렬
+        Collections.sort(arr, new Comparator<Pair>() {
+            @Override
+            public int compare(Pair p1, Pair p2) {
+                return Integer.compare(p1.x, p2.x);
+            }
+        });
+
+        int size=0;
+        for(int i=1; i<n; i++){
+            for(int j=i-1; j>=0; j--){
+                if(arr.get(j).y < arr.get(i).y){
+                    dp[i] = dp[i] > dp[j]+1 ? dp[i] : dp[j]+1;
+                }
+                ans = ans > dp[i] ? ans : dp[i];
+            }
+        }
+        System.out.println(n-ans);
+    }
+
+}
+
+class Pair{
+    public int x;
+    public int y;
+    Pair(int x, int y){
+        this.x = x;
+        this.y = y;
+    }
+}
+
+```
+
+
+# 팰린드롬
+
+### 문제
+명우는 홍준이와 함께 팰린드롬 놀이를 해보려고 한다.
+
+먼저, 홍준이는 자연수 N개를 칠판에 적는다. 그 다음, 명우에게 질문을 총 M번 한다.
+
+각 질문은 두 정수 S와 E(1 ≤ S ≤ E ≤ N)로 나타낼 수 있으며, S번째 수부터 E번째 까지 수가 팰린드롬을 이루는지를 물어보며, 명우는 각 질문에 대해 팰린드롬이다 또는 아니다를 말해야 한다.
+
+예를 들어, 홍준이가 칠판에 적은 수가 1, 2, 1, 3, 1, 2, 1라고 하자.
+
+S = 1, E = 3인 경우 1, 2, 1은 팰린드롬이다.
+S = 2, E = 5인 경우 2, 1, 3, 1은 팰린드롬이 아니다.
+S = 3, E = 3인 경우 1은 팰린드롬이다.
+S = 5, E = 7인 경우 1, 2, 1은 팰린드롬이다.
+자연수 N개와 질문 M개가 모두 주어졌을 때, 명우의 대답을 구하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에 수열의 크기 N (1 ≤ N ≤ 2,000)이 주어진다.
+
+둘째 줄에는 홍준이가 칠판에 적은 수 N개가 순서대로 주어진다. 칠판에 적은 수는 100,000보다 작거나 같은 자연수이다.
+
+셋째 줄에는 홍준이가 한 질문의 개수 M (1 ≤ M ≤ 1,000,000)이 주어진다.
+
+넷째 줄부터 M개의 줄에는 홍준이가 명우에게 한 질문 S와 E가 한 줄에 하나씩 주어진다.
+
+### 출력
+총 M개의 줄에 걸쳐 홍준이의 질문에 대한 명우의 답을 입력으로 주어진 순서에 따라서 출력한다. 팰린드롬인 경우에는 1, 아닌 경우에는 0을 출력한다.
+
+### Solution
+* **다이나믹 프로그래밍**
+* 팰린드롬과의 싸움에서 이겼다.
+
+```c++
+#include <iostream>
+
+using namespace std;
+
+int arr[2000];
+int dp[2000][2000];
+int main() {
+
+	//입출력 속도 늘리기
+	cin.tie(NULL);
+	ios_base::sync_with_stdio(false);
+
+	int n;
+	cin >> n;
+	for (int i = 0; i < n; i++) {
+		cin >> arr[i];
+		dp[i][i] = 1;
+	}
+
+	//dp채우는 알고리즘
+	for (int dist = 1; dist < n; dist++) {
+		if (dist == 1 || dist == 2) {
+			for (int i = 0; i < n - dist; i++) {
+				if (arr[i] == arr[i + dist]) {
+					dp[i][i + dist] = 1;
+				}
+				else {
+					dp[i][i + dist] = 0;
+				}
+			}
+		}
+		else {
+			//dist: 3~n-1
+			for (int i = 0; i < n - dist; i++) {
+				if (arr[i] == arr[i + dist] && 
+					dp[i+1][i+dist-1]) {
+					//양 끝도 같고, 사이에 있는 수도 팰린드롬이고
+					dp[i][i + dist] = 1;
+				}
+				else {
+					dp[i][i + dist] = 0;
+				}
+			}
+		}
+	}
+
+	int m,s,e;
+	cin >> m;
+	for (int i = 0; i < m; i++) {
+		cin >> s >> e;
+		cout << dp[s - 1][e - 1] << "\n";
+	}
+	
+	return 0;
+}
+```
+
+# 점프 점프
+
+### 문제
+재환이가 1×N 크기의 미로에 갇혀있다. 미로는 1×1 크기의 칸으로 이루어져 있고, 각 칸에는 정수가 하나 쓰여 있다. i번째 칸에 쓰여 있는 수를 Ai라고 했을 때, 재환이는 Ai이하만큼 오른쪽으로 떨어진 칸으로 한 번에 점프할 수 있다. 예를 들어, 3번째 칸에 쓰여 있는 수가 3이면, 재환이는 4, 5, 6번 칸 중 하나로 점프할 수 있다.
+
+재환이는 지금 미로의 가장 왼쪽 끝에 있고, 가장 오른쪽 끝으로 가려고 한다. 이때, 최소 몇 번 점프를 해야 갈 수 있는지 구하는 프로그램을 작성하시오. 만약, 가장 오른쪽 끝으로 갈 수 없는 경우에는 -1을 출력한다.
+
+### 입력
+첫째 줄에 N(1 ≤ N ≤ 1,000)이 주어진다. 둘째 줄에는 Ai (0 ≤ Ai ≤ 100)가 주어진다.
+
+### 출력
+재환이가 최소 몇 번 점프를 해야 가장 오른쪽 끝 칸으로 갈 수 있는지 출력한다. 만약, 가장 오른쪽 끝으로 갈 수 없는 경우에는 -1을 출력한다.
+
+### Solution
+* **다이나믹 프로그래밍**
+
+```c++
+#include <iostream>
+
+using namespace std;
+
+int dp[1000];
+int main() {
+
+	int n;
+	int arr[1000];
+	fill_n(dp, 1000, 999999);
+	dp[0] = 0;
+
+	cin >> n;
+	for (int i = 0; i < n; i++) {
+		cin >> arr[i];
+	}
+
+	for (int i = 0; i < n; i++) {
+		for (int j = 1; j <= arr[i]; j++) {
+			dp[i + j] = min(dp[i] + 1,dp[i+j]);
+		}
+	}
+
+	if (dp[n - 1] == 999999) {
+		cout << -1 << endl;
+	}
+	else {
+		cout << dp[n - 1] << endl;
+	}
+
+	return 0;
+}
+```
+
+# 조합
+
+### 문제
+nCm을 출력한다.
+
+### 입력
+n과 m이 주어진다. (5 ≤ n ≤ 100, 5 ≤ m ≤ 100, m ≤ n)
+
+### 출력
+nCm을 출력한다.
+
+### Solution
+* **다이나믹 프로그래밍**
+* 큰 수 연산 (big int 연산).......
+
+```c++
+#include <iostream>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+string dp[101][101];
+string bigIntAdd(string a, string b){
+
+    long long sum = 0;
+    string result="";
+
+    while(!a.empty() || !b.empty() || sum){
+        if(!a.empty()){
+            sum += a.back() - '0';  //숫자로 만들어주기
+            a.pop_back();
+        }
+        if(!b.empty()){
+            sum+=b.back() - '0';
+            b.pop_back();
+        }
+        result.push_back((sum%10)+'0');//string으로 만들어주기
+        sum /= 10;
+    }
+    reverse(result.begin(), result.end());
+    return result;
+}
+string comb(int n, int m){
+
+    if(n==m || m==0){
+        return "1";
+    }
+
+    string &result = dp[n][m];
+    if(result != ""){
+        return result;
+    }
+
+    result = bigIntAdd(comb(n-1,m-1),comb(n-1,m));
+    return result;
+}
+
+int main() {
+    int n, m;
+    cin >> n >> m;
+    //nCr = n-1Cr + n-1Cr-1
+    cout << comb(n,m) << endl;
+
+    return 0;
+}
+```
+# 줄세우기
+
+### 문제
+KOI 어린이집에는 N명의 아이들이 있다. 오늘은 소풍을 가는 날이다. 선생님은 1번부터 N번까지 번호가 적혀있는 번호표를 아이들의 가슴에 붙여주었다. 선생님은 아이들을 효과적으로 보호하기 위해 목적지까지 번호순서대로 일렬로 서서 걸어가도록 하였다. 이동 도중에 보니 아이들의 번호순서가 바뀌었다. 그래서 선생님은 다시 번호 순서대로 줄을 세우기 위해서 아이들의 위치를 옮기려고 한다. 그리고 아이들이 혼란스러워하지 않도록 하기 위해 위치를 옮기는 아이들의 수를 최소로 하려고 한다.
+
+예를 들어, 7명의 아이들이 다음과 같은 순서대로 줄을 서 있다고 하자.
+
+3 7 5 2 6 1 4
+
+아이들을 순서대로 줄을 세우기 위해, 먼저 4번 아이를 7번 아이의 뒤로 옮겨보자. 그러면 다음과 같은 순서가 된다.
+
+3 7 4 5 2 6 1
+
+이제, 7번 아이를 맨 뒤로 옮긴다.
+
+3 4 5 2 6 1 7
+
+다음 1번 아이를 맨 앞으로 옮긴다.
+
+1 3 4 5 2 6 7
+
+마지막으로 2번 아이를 1번 아이의 뒤로 옮기면 번호 순서대로 배치된다.
+
+1 2 3 4 5 6 7
+
+위의 방법으로 모두 4명의 아이를 옮겨 번호 순서대로 줄을 세운다. 위의 예에서 3명의 아이만을 옮겨서는 순서대로 배치할 수가 없다. 따라서, 4명을 옮기는 것이 가장 적은 수의 아이를 옮기는 것이다.
+
+N명의 아이들이 임의의 순서로 줄을 서 있을 때, 번호 순서대로 배치하기 위해 옮겨지는 아이의 최소 수를 구하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에는 아이들의 수 N이 주어진다. 둘째 줄부터는 1부터 N까지의 숫자가 한 줄에 하나씩 주어진다. N은 2 이상 200 이하의 정수이다.
+
+### 출력
+첫째 줄에는 번호 순서대로 줄을 세우는데 옮겨지는 아이들의 최소 수를 출력한다.
+
+### Solution
+* **다이나믹 프로그래밍**
+* 오름차순 정렬을 해야하는 걸 보자마자 LIS인걸 깨달았다.
+* 역시 LIS를 공부해놓길 잘했다.
+
+```c++
+#include <iostream>
+using namespace std;
+int main(){
+
+    int n, arr[201], dp[201], ans=0;
+    cin>>n;
+    fill_n(dp,201,1);
+    for(int i=1; i<=n; i++){
+        cin>>arr[i];
+    }
+
+    for(int i=1; i<=n; i++){
+        for(int j=i-1; j>=1; j--){
+            if(arr[j]< arr[i]){
+                dp[i] = max(dp[i], dp[j]+1);
+            }
+            ans = max(ans,dp[i]);
+        }
+    }
+
+    cout<<n - ans<<endl;
+
+    return 0;
+}
+```
+
+# 파일 합치기
+
+### 문제
+소설가인 김대전은 소설을 여러 장(chapter)으로 나누어 쓰는데, 각 장은 각각 다른 파일에 저장하곤 한다. 소설의 모든 장을 쓰고 나서는 각 장이 쓰여진 파일을 합쳐서 최종적으로 소설의 완성본이 들어있는 한 개의 파일을 만든다. 이 과정에서 두 개의 파일을 합쳐서 하나의 임시파일을 만들고, 이 임시파일이나 원래의 파일을 계속 두 개씩 합쳐서 소설의 여러 장들이 연속이 되도록 파일을 합쳐나가고, 최종적으로는 하나의 파일로 합친다. 두 개의 파일을 합칠 때 필요한 비용(시간 등)이 두 파일 크기의 합이라고 가정할 때, 최종적인 한 개의 파일을 완성하는데 필요한 비용의 총 합을 계산하시오.
+
+예를 들어, C1, C2, C3, C4가 연속적인 네 개의 장을 수록하고 있는 파일이고, 파일 크기가 각각 40, 30, 30, 50 이라고 하자. 이 파일들을 합치는 과정에서, 먼저 C2와 C3를 합쳐서 임시파일 X1을 만든다. 이때 비용 60이 필요하다. 그 다음으로 C1과 X1을 합쳐 임시파일 X2를 만들면 비용 100이 필요하다. 최종적으로 X2와 C4를 합쳐 최종파일을 만들면 비용 150이 필요하다. 따라서, 최종의 한 파일을 만드는데 필요한 비용의 합은 60+100+150=310 이다. 다른 방법으로 파일을 합치면 비용을 줄일 수 있다. 먼저 C1과 C2를 합쳐 임시파일 Y1을 만들고, C3와 C4를 합쳐 임시파일 Y2를 만들고, 최종적으로 Y1과 Y2를 합쳐 최종파일을 만들 수 있다. 이때 필요한 총 비용은 70+80+150=300 이다.
+
+소설의 각 장들이 수록되어 있는 파일의 크기가 주어졌을 때, 이 파일들을 하나의 파일로 합칠 때 필요한 최소비용을 계산하는 프로그램을 작성하시오.
+
+### 입력
+프로그램은 표준 입력에서 입력 데이터를 받는다. 프로그램의 입력은 T개의 테스트 데이터로 이루어져 있는데, T는 입력의 맨 첫 줄에 주어진다.각 테스트 데이터는 두 개의 행으로 주어지는데, 첫 행에는 소설을 구성하는 장의 수를 나타내는 양의 정수 K (3 ≤ K ≤ 500)가 주어진다. 두 번째 행에는 1장부터 K장까지 수록한 파일의 크기를 나타내는 양의 정수 K개가 주어진다. 파일의 크기는 10,000을 초과하지 않는다.
+
+### 출력
+프로그램은 표준 출력에 출력한다. 각 테스트 데이터마다 정확히 한 행에 출력하는데, 모든 장을 합치는데 필요한 최소비용을 출력한다.
+
+### Solution
+* **다이나믹 프로그래밍**
+* 선언을 main 안에서 하면 "틀렸습니다"...
+* ㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠ
+
+```c++
+#include <iostream>
+using namespace std;
+int t,k;
+int dp[501][501];
+int sum[501];
+int arr[501];
+int main(){
+
+    sum[0] = 0;
+    cin>>t;
+
+    for(int i=0; i<t; i++){
+        cin>>k;
+        for(int j=1; j<=k; ++j){
+            cin>>arr[j];
+            sum[j] = sum[j-1]+arr[j];
+        }
+
+        ///solution
+       for(int d = 1; d<k; ++d){
+           //d가 거리차이
+           //거리차이 1부터 채우기
+           //dp[1][3]의 경우, dp[1][2] & dp[2][3]을 가져다 써야 하므로
+           for(int tx=1; tx<=k-d; ++tx){
+               int ty = tx+d;
+               dp[tx][ty] = 1000000007;
+
+               for(int mid = tx; mid <ty; ++mid){
+                   dp[tx][ty] =
+                           min(dp[tx][ty], dp[tx][mid] + dp[mid+1][ty] + sum[ty] - sum[tx-1]);
+               }
+           }
+       }
+
+       cout<<dp[1][k]<<endl;
+
+    }
+
+    return 0;
 }
 ```
