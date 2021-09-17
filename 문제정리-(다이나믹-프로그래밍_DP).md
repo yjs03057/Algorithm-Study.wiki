@@ -909,3 +909,811 @@ int main(){
     return 0;
 }
 ```
+
+# 그림 교환
+
+### 문제
+예술을 사랑하는 사람들이 시장에 모여서 그들의 그림을 서로 거래하려고 한다. 모든 그림의 거래는 다음과 같은 조건을 만족해야 한다.
+
+그림을 팔 때, 그림을 산 가격보다 크거나 같은 가격으로 팔아야 한다.
+같은 그림을 두 번 이상 사는 것은 불가능하다.
+방금 시장에 새로운 그림이 들어왔다. 1번 아티스트는 그 그림을 외부 상인에게 가격 0을 주고 샀다. 이제 그 그림을 자신의 예술가 친구들에게 팔려고 한다. 위의 조건을 모두 만족하는 거래만 이루어진다고 가정했을 때, 그림을 소유했던 사람의 수의 최댓값을 출력하는 프로그램을 작성하시오. (1번 아티스트와 마지막으로 그 그림을 소유한 사람도 포함한다).
+
+### 입력
+첫째 줄에 예술가의 수 N이 주어진다. N은 2보다 크거나 같고, 15보다 작거나 같은 자연수이다.
+
+둘째 줄부터 N개의 줄에는 N개의 수가 주어진다. i번째 줄의 j번째 수는 j번 예술가가 i번 예술가에게 그 그림을 살 때의 가격이다. 모든 가격은 0이 제일 낮은 가격이고, 9가 제일 높은 가격이다.
+
+### 출력
+첫째 줄에 그 그림을 소유 했던 사람들 (잠시라도 소유했던 사람도 포함)의 최댓값을 출력한다.
+
+### Solution
+* **DP,비트마스킹** 
+* 비트마스킹으로 visited 표시하는 방식
+
+```c++
+#include <iostream>
+using namespace std;
+int n;
+int map[16][16];
+int dp[16][(1<<15)+1][10];
+// 16 => 최대 n이 15이므로
+//(1<<15)+1 => 최대 n이 15이고, 1번은 항상 visited(시작이니까)
+//10 => 그림 가격 범위 0~9
+int dfs(int cur, int visited, int prePrice){
+    //메모이제이션에 prePrice 추가
+    int& ret = dp[cur][visited][prePrice];
+
+    //1<<n => 1000 (n이 3일 경우)
+    //(1<<n) - 1 => 0111 => 모두 visited
+    if(visited == (1<<n) - 1) return ret=1;
+
+    //메모이제이션 배열에 이미 값이 있을 때
+    if(ret!=0) return ret;
+
+    ret = 1;
+    for(int next=0; next<n; next++){
+        if(visited & (1<<next)){
+            //이미 방문한 경우
+            continue;
+        }
+        else if(cur == next){
+            //현재와 동일한 경우
+            continue;
+        }
+        else{
+            //방문 가능
+            //가격이 높은 경우에만 판매한다.
+            if(map[cur][next] >= prePrice){
+                ret = max(ret, dfs(next,(visited | 1<<next),map[cur][next])+1);
+            }
+            //ex) (visited | 1<<next)
+            //000111111110000 => visited
+            //000000000001000 => 1<<next
+            //000000000000000 => or 연산 완료
+        }
+    }
+
+    return ret;
+}
+
+int main(){
+    string tmp;
+
+    cin>>n;
+    for(int i=0; i<n; i++){
+        cin>>tmp;
+        for(int j=0; j<n; j++){
+            map[i][j] = tmp[j] - '0';
+        }
+    }
+
+    cout<<dfs(0,1,0)<<endl;
+
+    return 0;
+}
+```
+
+# 평범한 배낭
+
+### 문제
+이 문제는 아주 평범한 배낭에 관한 문제이다.
+
+한 달 후면 국가의 부름을 받게 되는 준서는 여행을 가려고 한다. 세상과의 단절을 슬퍼하며 최대한 즐기기 위한 여행이기 때문에, 가지고 다닐 배낭 또한 최대한 가치 있게 싸려고 한다.
+
+준서가 여행에 필요하다고 생각하는 N개의 물건이 있다. 각 물건은 무게 W와 가치 V를 가지는데, 해당 물건을 배낭에 넣어서 가면 준서가 V만큼 즐길 수 있다. 아직 행군을 해본 적이 없는 준서는 최대 K무게까지의 배낭만 들고 다닐 수 있다. 준서가 최대한 즐거운 여행을 하기 위해 배낭에 넣을 수 있는 물건들의 가치의 최댓값을 알려주자.
+
+### 입력
+첫 줄에 물품의 수 N(1 ≤ N ≤ 100)과 준서가 버틸 수 있는 무게 K(1 ≤ K ≤ 100,000)가 주어진다. 두 번째 줄부터 N개의 줄에 거쳐 각 물건의 무게 W(1 ≤ W ≤ 100,000)와 해당 물건의 가치 V(0 ≤ V ≤ 1,000)가 주어진다.
+
+입력으로 주어지는 모든 수는 정수이다.
+
+### 출력
+한 줄에 배낭에 넣을 수 있는 물건들의 가치합의 최댓값을 출력한다.
+
+### Solution
+* **DP**
+* Knapsack 문제
+* dp[i][j] -> i번째 물건이 무조건 포함
+* i번째 아이템을 포함할 때, 무게가 j보다 작으면 점화식 사용
+ : dp[i][j] = max(i번째 아이템 가치+dp[i-1][j-i번째 아이템 무게], dp[i-1][j])
+* 무게가 j보다 크면 이전에 배낭에 넣어놨던거 그대로 가져오기 
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+int N,K;
+int items[101][2];    //무게, 가치
+int dp[101][100001]; //포함할 물건, 배낭 무게
+int main(){
+    int ans = 0;
+
+    cin>>N>>K;
+    for(int i=1; i<=N; i++){
+        cin>>items[i][0]>>items[i][1];
+    }
+
+    memset(dp, 0, sizeof(dp));
+    //dp[i][j] = i번째 물건이 무조건 포함
+    //첫 번째 아이템 채우기
+    for(int j=1; j<=K; j++){
+        if(j>=items[1][0]){
+            dp[1][j] = items[1][1];
+        }
+    }
+    //그 외
+    for(int i=2; i<=N; i++){
+        for(int j=1; j<=K; j++){
+            if(items[i][0] <= j){
+                //무게가 j보다 작을 때
+                dp[i][j] = max(items[i][1]+dp[i-1][j-items[i][0]], dp[i-1][j]);
+            }
+            else{
+                dp[i][j] = dp[i-1][j];
+            }
+            ans = max(ans, dp[i][j]);
+        }
+    }
+
+    cout<<ans<<endl;
+
+    return 0;
+}
+```
+
+# 보드게임
+
+### 문제
+KOI 보드 게임은 N장의 카드를 갖고 시작한다. 각각의 카드 앞면에는 1번부터 N번까지 번호가 순서대로 적혀 있고, 뒷면에는 빨간색(R), 녹색(G), 파란색(B) 중 하나의 색깔이 칠해져 있다.
+
+항상 1번 마을로부터 시작하여 길이 연결되어 있는 이웃 마을로 이동해 가는데 한 번 이동할 때마다 갖고 있는 카드를 번호 순서대로 한 장씩 내야 한다. 각 길은 빨간색(R), 녹색(G), 파란색(B) 중 하나의 색깔이 칠해져 있는데 만약 내놓은 카드의 색깔과 길의 색깔이 일치하면 10점의 점수를 얻는다.
+
+예를 들어 N이 5이고 1번부터 5번까지의 카드 색깔이 R, G, R, B, G이라고 하자. 지도가 <그림 1>과 같이 주어졌다고 할 때,
+
+![](https://www.acmicpc.net/upload/images/96FS9xNMp7SWHHO9qMus7H8BlDkLS.gif)
+
+1번 마을에서 시작하여 2번 마을로 가면 길의 색깔과 1번 카드의 색깔이 R로 일치하므로 10점을 받게 된다. 다음 3번 마을로 가면 마찬가지로 길의 색깔과 2번 카드의 색깔이 G로 일치하므로 10점을 추가로 받게 된다. 이어 1번, 2번, 3번 마을로 이동하면 총 30점을 받는다. 하지만 1번 마을에서 시작하여 2번 마을을 거쳐 3번, 4번, 3번, 2번 마을로 이동하면 총 40점을 받게 된다.
+
+갖고 있는 카드의 정보와 지도가 주어질 때 받을 수 있는 최대 점수를 출력하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에 카드의 수 N이 주어진다. 둘째 줄에 N장의 카드의 색깔이 번호 순서대로 빈칸을 사이에 두고 주어진다. 셋째 줄에는 마을의 수 M과 길의 수 K가 빈칸을 사이에 두고 주어진다. 이어 K개의 줄에 길의 정보가 주어진다. 길의 정보는 양 끝 마을의 번호를 나타내는 서로 다른 두 개의 자연수와 길의 색깔이 빈칸을 사이에 두고 주어진다. 두 마을을 잇는 길은 최대 1개이다. N은 1000이하의 자연수, M은 500이하의 자연수, K는 10000이하의 자연수이다. 카드의 색깔과 길의 색깔은 R, G, B중 하나이다.
+
+### 출력
+첫째 줄에 보드 게임에서 받을 수 있는 최대 점수를 출력한다.
+
+### Solution
+* **DP**
+* dp[i][j] -> j번째 마을에서 i번째 카드를 내야하는 경우에 얻을 수 있는 최대 점수
+* dp 거꾸로 채우기 (미래의 선택이 불확실한 경우)
+```c++
+//원래 시도한 코드 -> 문제점은 아래에
+#include <iostream>
+#include <cstring>
+using namespace std;
+int N,M,K;
+char cards[1001];
+char map[501][501];
+int dp[1001][501]; //j번째 마을에서 i번째 카드를 내야하는 경우에 얻을 수 있는 최대 점수
+int main(){
+    int start,end;
+    memset(map, 'X', sizeof(map)); //갈 수 없는 길은 X
+
+    cin>>N;
+    for(int i=1; i<=N; i++){
+        cin>>cards[i];
+    }
+    cin>>M>>K;
+    for(int i=0; i<K; i++){
+        cin>>start>>end;
+        cin>>map[start][end];
+        map[end][start] = map[start][end];
+    }
+
+    memset(dp, 0, sizeof(dp)); //0으로 초기화
+    //dp 채우기 (거꾸로 <- 미래의 선택이 불확실한 경우)
+    for(int i=1; i<=N; i++){
+       for(int j=1; j<=M; j++){
+           if(cards[N] == map[i][j]){
+               dp[N][i]=10;
+           }
+       }
+    }
+    //N-1줄(i줄) 부터는 i+1 이용 -> 미래의 선택
+    for(int i=N-1; i>0; i--){
+        //i: 현재 카드
+        for(int j=1; j<=M; j++){
+            //j: 현재 마을
+            for(int t=1; t<=M; t++){
+                //t: 다음에 이동할 마을
+                if(map[j][t] != 'X'){ // ->문제점!! 최악의 경우, 500*500연산을 해야함. (=> K의 최댓값인 10000으로 줄일 수 있음)
+                    if(map[j][t]==cards[i]){
+                        //카드가 일치할 경우
+                        //dp[i+1][t] -> 미래에 얻을 수 있는 점수
+                        dp[i][j] = max(dp[i][j], dp[i+1][t]+10);
+                    }
+                    else{
+                        //카드가 불일치할 경우
+                        dp[i][j] = max(dp[i][j], dp[i+1][t]);
+                    }
+                }
+            }
+        }
+    }
+
+    cout<<dp[1][1]<<endl;
+
+    return 0;
+}
+
+
+//////제출해서 맞은 코드//////
+#include <iostream>
+#include <cstring>
+#include <vector>
+using namespace std;
+int N,M,K;
+char cards[1001];
+char map[501][501];
+int dp[1001][501]; //j번째 마을에서 i번째 카드를 내야하는 경우에 얻을 수 있는 최대 점수
+vector<int> v[501];
+int main(){
+    int start,end;
+    memset(map, 'X', sizeof(map)); //갈 수 없는 길은 X
+
+    cin>>N;
+    for(int i=1; i<=N; i++){
+        cin>>cards[i];
+    }
+    cin>>M>>K;
+    for(int i=0; i<K; i++){
+        cin>>start>>end;
+        cin>>map[start][end];
+        map[end][start] = map[start][end];
+        v[start].push_back(end);
+        v[end].push_back(start);
+    }
+
+    memset(dp, 0, sizeof(dp)); //0으로 초기화
+    //dp 채우기 (거꾸로 <- 미래의 선택이 불확실한 경우)
+    for(int i=1; i<=M; i++){
+       for(auto j : v[i]){
+           if(cards[N] == map[i][j]){
+               dp[N][i]=10;
+           }
+       }
+    }
+    //N-1줄(i줄) 부터는 i+1 이용 -> 미래의 선택
+    for(int i=N-1; i>0; i--){
+        //i: 현재 카드
+        for(int j=1; j<=M; j++){
+            //j: 현재 마을
+            for(auto t: v[j]){
+                //t: 다음에 이동할 마을
+                if(map[j][t]==cards[i]){
+                    //카드가 일치할 경우
+                    //dp[i+1][t] -> 미래에 얻을 수 있는 점수
+                    dp[i][j] = max(dp[i][j], dp[i+1][t]+10);
+                }
+                else{
+                    //카드가 불일치할 경우
+                    dp[i][j] = max(dp[i][j], dp[i+1][t]);
+                }
+            }
+        }
+    }
+
+    cout<<dp[1][1]<<endl;
+
+    return 0;
+}
+```
+
+# 악수
+
+### 문제
+회의가 끝났고, 이제 악수를 하는 시간이다. 모든 사람은 직사각형 탁자 하나의 한 면에 앉아있다.
+
+자리를 벗어나지 않고 악수를 하는 방법의 수는 총 몇 가지일까?
+
+각 사람들은 자신의 왼쪽이나 오른쪽에 있는 사람들과 악수를 할 수 있다. (안 할 수도 있다)
+
+### 입력
+첫째 줄에 회의에 참석한 사람의 수 n (1 ≤ n ≤ 10,000,000)이 주어진다.
+
+### 출력
+첫째 줄에 악수를 하는 방법의 수를 출력한다. 수가 매우 커질 수 있기 때문에, 마지막 자리만 출력한다.
+
+### Solution
+* **DP**
+* dp배열이 피보나치 수처럼 나옴
+``` c++
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+int main() {
+	int n;
+	vector<int> dp;
+	cin >> n;
+	dp.push_back(0);
+	dp.push_back(1); //n=1일때, 악수할 수 있는 방법의 수
+	dp.push_back(2);
+	for (int i = 3; i <= n; i++) {
+		dp.push_back((dp[i - 1] + dp[i - 2]) % 10);
+	}
+
+	cout << dp[n];
+
+	return 0;
+}
+```
+
+# 게임 개발
+
+### 문제
+숌 회사에서 이번에 새로운 전략 시뮬레이션 게임 세준 크래프트를 개발하기로 하였다. 핵심적인 부분은 개발이 끝난 상태고, 종족별 균형과 전체 게임 시간 등을 조절하는 부분만 남아 있었다.
+
+게임 플레이에 들어가는 시간은 상황에 따라 다를 수 있기 때문에, 모든 건물을 짓는데 걸리는 최소의 시간을 이용하여 근사하기로 하였다. 물론, 어떤 건물을 짓기 위해서 다른 건물을 먼저 지어야 할 수도 있기 때문에 문제가 단순하지만은 않을 수도 있다. 예를 들면 스타크래프트에서 벙커를 짓기 위해서는 배럭을 먼저 지어야 하기 때문에, 배럭을 먼저 지은 뒤 벙커를 지어야 한다. 여러 개의 건물을 동시에 지을 수 있다.
+
+편의상 자원은 무한히 많이 가지고 있고, 건물을 짓는 명령을 내리기까지는 시간이 걸리지 않는다고 가정하자.
+
+### 입력
+첫째 줄에 건물의 종류 수 N(1 ≤ N ≤ 500)이 주어진다. 다음 N개의 줄에는 각 건물을 짓는데 걸리는 시간과 그 건물을 짓기 위해 먼저 지어져야 하는 건물들의 번호가 주어진다. 건물의 번호는 1부터 N까지로 하고, 각 줄은 -1로 끝난다고 하자. 각 건물을 짓는데 걸리는 시간은 100,000보다 작거나 같은 자연수이다.
+
+### 출력
+N개의 각 건물이 완성되기까지 걸리는 최소 시간을 출력한다.
+
+### Solution
+* **DP**
+* **위상정렬**
+``` c++
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <cstring>
+using namespace std;
+
+int n, dp[501], time[501], prebuild_cnt[501];
+vector<int> prebuild[501];
+bool visited[501];
+queue<int> q;
+int main() {
+
+	int tmp, cur = 0, cnt = 0;
+	cin >> n;
+	for (int i = 1; i <= n; i++) {
+		cin >> time[i];
+		cin >> tmp;
+		while (tmp != -1) {
+			prebuild[i].push_back(tmp);
+			cin >> tmp;
+			prebuild_cnt[i]++;
+		}
+	}
+	memset(visited, false, sizeof(visited));
+
+	//위상정렬
+	while (cnt < n) {
+		//진입차수 0인 노드 삽입
+		for (int i = 1; i <= n; i++) {
+			if (prebuild_cnt[i] == 0 && visited[i] == false) {
+				q.push(i);
+				visited[i] = true;
+				cnt++;
+				dp[i] = time[i];
+				for (int j = 0; j < prebuild[i].size(); j++) {
+					dp[i] = max(dp[i], dp[prebuild[i][j]] + time[i]);
+				}
+			}
+		}
+
+		cur = q.front();
+		q.pop();
+		for (int i = 1; i <= n; i++) {
+			for (int j = 0; j < prebuild[i].size(); j++) {
+				if (prebuild[i][j] == cur) {
+					prebuild_cnt[i]--;
+				}
+			}
+		}
+	}
+
+	for (int i = 1; i <= n; i++) {
+		cout << dp[i] << endl;
+	}
+
+
+	return 0;
+}
+```
+
+# Dance Dance Revolution
+
+### 문제
+승환이는 요즘 "Dance Dance Revolution"이라는 게임에 빠져 살고 있다. 하지만 그의 춤 솜씨를 보면 알 수 있듯이, 그는 DDR을 잘 하지 못한다. 그럼에도 불구하고 그는 살을 뺄 수 있다는 일념으로 DDR을 즐긴다.
+
+DDR은 아래의 그림과 같은 모양의 발판이 있고, 주어진 스텝에 맞춰 나가는 게임이다. 발판은 하나의 중점을 기준으로 위, 아래, 왼쪽, 오른쪽으로 연결되어 있다. 편의상 중점을 0, 위를 1, 왼쪽을 2, 아래를 3, 오른쪽을 4라고 정하자.
+
+![](https://www.acmicpc.net/JudgeOnline/upload/201011/ddr.PNG)
+
+처음에 게이머는 두 발을 중앙에 모으고 있다.(그림에서 0의 위치) 그리고 게임이 시작하면, 지시에 따라 왼쪽 또는 오른쪽 발을 움직인다. 하지만 그의 두 발이 동시에 움직이지는 않는다.
+
+이 게임에는 이상한 규칙이 더 있다. 두 발이 같은 지점에 있는 것이 허락되지 않는 것이다. (물론 게임 시작시에는 예외이다) 만약, 한 발이 1의 위치에 있고, 다른 한 발이 3의 위치에 있을 때, 3을 연속으로 눌러야 한다면, 3의 위치에 있는 발로 반복해야 눌러야 한다는 것이다.
+
+오랫동안 DDR을 해 온 백승환은 발이 움직이는 위치에 따라서 드는 힘이 다르다는 것을 알게 되었다. 만약, 중앙에 있던 발이 다른 지점으로 움직일 때, 2의 힘을 사용하게 된다. 그리고 다른 지점에서 인접한 지점으로 움직일 때는 3의 힘을 사용하게 된다. (예를 들면 왼쪽에서 위나 아래로 이동할 때의 이야기이다.) 그리고 반대편으로 움직일때는 4의 힘을 사용하게 된다. (위쪽에서 아래쪽으로, 또는 오른쪽에서 왼쪽으로). 만약 같은 지점을 한번 더 누른다면, 그때는 1의 힘을 사용하게 된다.
+
+만약 1 → 2 → 2 → 4를 눌러야 한다고 가정해 보자. 당신의 두 발은 처음에 (point 0, point 0)에 위치하여 있을 것이다. 그리고 (0, 0) → (0, 1) → (2, 1) → (2, 1) → (2, 4)로 이동하면, 당신은 8의 힘을 사용하게 된다. 다른 방법으로 발을 움직이려고 해도, 당신은 8의 힘보다 더 적게 힘을 사용해서 1 → 2 → 2 → 4를 누를 수는 없을 것이다.
+
+### 입력
+입력은 지시 사항으로 이루어진다. 각각의 지시 사항은 하나의 수열로 이루어진다. 각각의 수열은 1, 2, 3, 4의 숫자들로 이루어지고, 이 숫자들은 각각의 방향을 나타낸다. 그리고 0은 수열의 마지막을 의미한다. 즉, 입력 파일의 마지막에는 0이 입력된다. 입력되는 수열의 길이는 100,000을 넘지 않는다.
+
+### 출력
+한 줄에 모든 지시 사항을 만족하는 데 사용되는 최소의 힘을 출력한다.
+
+### Solution
+```
+1. 처음 시도한 방식
+Dp[i]: 각 단계까지 사용되는 최소의 힘 => Greedy
+2. DFS + DP
+=> 메모이제이션
+ * 왼발, 오른발 각각 움직일 때 확인
+```
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+using namespace std;
+vector<int> steps;
+int dp[5][5][100001]; //dp[i][j][idx]: i왼발위치, j오른발위치, idx:단계
+int calc(int cur, int next){
+    if(cur==next) return 1;
+    else if(cur==0) return 2;
+    else if(abs(cur-next)==2) return 4;
+    else return 3;
+}
+int dfs(int left, int right, int idx){
+    if(idx==steps.size()) return 0;
+    int next = steps[idx];
+    if(dp[left][right][idx]==-1){
+        dp[left][right][idx] = min(dfs(next,right,idx+1)+calc(left,next),
+                                   dfs(left,next,idx+1)+calc(right,next));
+    }
+
+    return dp[left][right][idx];
+}
+int main(){
+    char n;
+    while(1){
+        cin.get(n);
+        if(n == '\n') break;
+        else if(n!=' ') {
+            steps.push_back(n - '0');
+        }
+    }
+    steps.pop_back();
+
+    memset(dp, -1, sizeof(dp));
+
+    cout<<dfs(0,0,0)<<endl;
+
+    return 0;
+}
+```
+
+# 기업투자
+
+### 문제
+어떤 투자가가 여러 기업들에게 돈을 투자해서 최대의 이익을 얻고자 한다. 단, 투자는 만원 단위로 할 수 있으며 각 기업은 많이 투자할수록 많은 이익을 투자가에게 돌려준다. 돈을 투자하지 않은 경우는 당연히 얻게 되는 이익도 없다. 예를 들어서, 한 투자가가 4만원을 갖고 두 개의 기업들에 각각 만원 단위로 투자했을 경우 얻을 수 있는 이익은 다음과 같다.
+
+```
+투자 액수 (만원)	기업 A	기업 B
+1		5	1
+2		6	5
+3		7	9
+4		8	15 
+```
+
+위의 경우 만일, 기업 A에 1만원, 기업 B에 3만원을 투자하는 경우 투자가가 얻는 이익은 14만원(5만원+9만원)이다. 4만원을 투자해서 가장 많은 이익을 얻을 경우 기업 B에만 4만원을 투자하는 경우로서 이때의 이익은 15만원이다. 여기서 투자가는 한 기업에 돈을 나누어 투자할 수는 없다.
+
+투자액이 정해져 있고, 기업의 개수와 각 기업에 투자했을 경우에 얻게 되는 이익이 주어졌을 때 가장 많은 이익을 얻을 수 있는 투자방식과 이때의 이익금을 구하는 프로그램을 작성하라.
+
+### 입력
+첫째 줄에 투자 금액 N과 투자 가능한 기업들의 개수 M이 주어진다. (1 ≤ N ≤ 300, 1 ≤ M ≤ 20)
+
+둘째 줄부터 N개의 줄에 투자액수와 각 기업이 투자가에게 주는 이익이 주어진다. 투자 금액은 항상 1보다 크거나 같고, N보다 작거나 같고, 같은 투자 금액이 두 번 이상 주어지는 경우는 없다. 즉, i번 줄에 주어지는 투자 금액은 i-1만원이다.
+
+### 출력
+첫 줄에 얻을 수 있는 최대 이익을 출력하고, 둘째 줄에는 각 기업에 투자한 액수를 출력한다. 최대 이익은 231보다 작다.
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+using namespace std;
+int n,m;
+vector<int> investment[301];    //투자 액수 표
+int amount[301][21]; //각 기업들에 투자하는 값
+int dp[301][21]; //기업의 수가  m개 이고, 투자금액이 n원 일때의 최댓값
+void tracert(int cur, int company){
+    if(company==0) return;
+
+    tracert(cur-amount[cur][company], company-1);
+    cout<<amount[cur][company]<<' ';
+}
+int DFS(int cur, int company){
+    //cur: 현재 투자가능한 투자자금, company: 기업의 수
+    if(company == 0) return 0;
+
+    if(dp[cur][company] != -1) return dp[cur][company];
+    for(int i=0; i<=cur; ++i){
+        int value = DFS(i,company-1) + investment[cur-i][company-1];
+        if(dp[cur][company] < value){
+            dp[cur][company] = value;
+            amount[cur][company] = cur - i;
+        }
+    }
+
+    return dp[cur][company];
+}
+int main(){
+    int tmp;
+
+    cin>>n>>m;
+    for(int j=0; j<m; j++){
+        investment[0].push_back(0);
+    }
+    for(int i=1; i<=n; i++){
+        cin>>tmp;
+        for(int j=1; j<=m; j++){
+            cin>>tmp;
+            investment[i].push_back(tmp);
+        }
+    }
+
+    memset(amount, 0, sizeof(amount));
+    memset(dp, -1, sizeof(dp));
+
+    cout<<DFS(n,m)<<endl;
+    tracert(n,m);
+
+    return 0;
+}
+```
+
+# 멀티탭 스케줄링
+
+### 문제
+기숙사에서 살고 있는 준규는 한 개의 멀티탭을 이용하고 있다. 준규는 키보드, 헤어드라이기, 핸드폰 충전기, 디지털 카메라 충전기 등 여러 개의 전기용품을 사용하면서 어쩔 수 없이 각종 전기용품의 플러그를 뺐다 꽂았다 하는 불편함을 겪고 있다. 그래서 준규는 자신의 생활 패턴을 분석하여, 자기가 사용하고 있는 전기용품의 사용순서를 알아내었고, 이를 기반으로 플러그를 빼는 횟수를 최소화하는 방법을 고안하여 보다 쾌적한 생활환경을 만들려고 한다.
+
+예를 들어 3 구(구멍이 세 개 달린) 멀티탭을 쓸 때, 전기용품의 사용 순서가 아래와 같이 주어진다면, 
+
+1.키보드
+2.헤어드라이기
+3.핸드폰 충전기
+4.디지털 카메라 충전기
+5.키보드
+6.헤어드라이기
+키보드, 헤어드라이기, 핸드폰 충전기의 플러그를 순서대로 멀티탭에 꽂은 다음 디지털 카메라 충전기 플러그를 꽂기 전에 핸드폰충전기 플러그를 빼는 것이 최적일 것이므로 플러그는 한 번만 빼면 된다.
+
+### 입력
+첫 줄에는 멀티탭 구멍의 개수 N (1 ≤ N ≤ 100)과 전기 용품의 총 사용횟수 K (1 ≤ K ≤ 100)가 정수로 주어진다. 두 번째 줄에는 전기용품의 이름이 K 이하의 자연수로 사용 순서대로 주어진다. 각 줄의 모든 정수 사이는 공백문자로 구분되어 있다. 
+
+### 출력
+하나씩 플러그를 빼는 최소의 횟수를 출력하시오. 
+
+### Solution
+* **DP**문제
+* 현재 꽂혀있는 것들이 이후에도 사용될 경우, 가장 나중에 사용될 전기용품 플러그를 뽑는 방법
+* => Greedy 방식인듯하다.
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+#include <algorithm>
+using namespace std;
+int n,k,ans=0;
+vector<int> appliances; //각 전기용품 사용 순서
+vector<int> plugs; //현재 플러그 상태
+int main(){
+    //플러그를 뺴는 횟수 최소화
+    int tmp, start=0, outplug=-1, outindex=-1, flag=0;
+    vector<int>::iterator it;
+
+    cin>>n>>k;
+    for(int i=0; i<k; i++){
+        cin>>tmp;
+        appliances.push_back(tmp);
+    }
+    //플러그에 처음 꽂기
+    for(int i=start; i<k; i++){
+        it = find(plugs.begin(), plugs.end(), appliances[i]);
+        if(it == plugs.end() && plugs.size()<n){
+            plugs.push_back(appliances[i]); //플러그에 꽂기
+        }
+        if(plugs.size() == n){
+            start = i+1;
+            break;
+        }
+    }
+
+    //start 지점 부터 플러그 꽂기 시작
+    for(int i=start; i<k; i++){
+        it = find(plugs.begin(), plugs.end(), appliances[i]);
+        if(it==plugs.end()){
+            //빼고 꽂아야 함
+            ans++;
+            //무엇을 뽑을 것인가?
+            //뒤에도 쓰이는게 여러 개라면, 더 뒤에 쓰이는걸 뽑아야 함
+            outindex = -1;
+            outplug = -1;
+            for(int j=0; j<plugs.size(); j++){
+                flag=0;
+                for(int p=i; p<k; p++){
+                    if(plugs[j] == appliances[p]){
+                        if(outindex < p){
+                            //j번째 플러그를 뽑아야 함.
+                            outindex = p;
+                            outplug = j;
+                        }
+                        flag=1;
+                        break;
+                    }
+                }
+
+                //j번째에 꽂혀있는 기구가 뒤에 나오지 않으므로 뽑음
+                if(flag==0){
+                    outplug = j;
+                    break;
+                }
+            }
+            //out 위치를 빼고 꽂기
+            plugs.erase(plugs.begin()+outplug);
+            plugs.push_back(appliances[i]);
+        }
+    }
+
+    cout<<ans;
+
+    return 0;
+}
+```
+# 이항 계수 2
+
+### 문제
+자연수 N과 정수 K가 주어졌을 때 이항 계수 (N K)를 10,007로 나눈 나머지를 구하는 프로그램을 작성하시오.
+
+### 입력
+첫째 줄에 N과 K가 주어진다. (1 ≤ N ≤ 1,000, 0 ≤ K ≤ N)
+
+### 출력
+(N K)를 10,007로 나눈 나머지를 출력한다.
+
+### Solution
+* **DP**
+* nCr = n-1Cr-1 + n-1Cr
+
+```c++
+#include <iostream>
+#include <cstring>
+
+using namespace std;
+
+int main(){
+    int n,k;
+    int dp[1001][1001];
+    memset(dp, 0, sizeof(dp));
+
+    cin>>n>>k;
+    for(int i=0; i<=n; i++){
+        dp[i][0] = 1;
+    }
+    for(int i=1; i<=n; i++){
+        for(int j=1; j<=k; j++){
+            if(j==i){
+                dp[i][j] = 1;
+                break;
+            }
+            else if(j==1) dp[i][j] = i%10007;
+            else {
+                dp[i][j] = (dp[i-1][j-1] + dp[i-1][j])%10007;
+            }
+        }
+    }
+
+    cout<<dp[n][k];
+
+    return 0;
+}
+```
+
+# 파이프 옮기기 1
+
+### 문제
+유현이가 새 집으로 이사했다. 새 집의 크기는 N×N의 격자판으로 나타낼 수 있고, 1×1크기의 정사각형 칸으로 나누어져 있다. 각각의 칸은 (r, c)로 나타낼 수 있다. 여기서 r은 행의 번호, c는 열의 번호이고, 행과 열의 번호는 1부터 시작한다. 각각의 칸은 빈 칸이거나 벽이다.
+
+오늘은 집 수리를 위해서 파이프 하나를 옮기려고 한다. 파이프는 아래와 같은 형태이고, 2개의 연속된 칸을 차지하는 크기이다.
+
+![](https://upload.acmicpc.net/3ceac594-87df-487d-9152-c532f7136e1e/-/preview/)
+
+파이프는 회전시킬 수 있으며, 아래와 같이 3가지 방향이 가능하다.
+
+![](https://upload.acmicpc.net/b29efafa-dbae-4522-809c-76d5c184a231/-/preview/)
+
+파이프는 매우 무겁기 때문에, 유현이는 파이프를 밀어서 이동시키려고 한다. 벽에는 새로운 벽지를 발랐기 때문에, 파이프가 벽을 긁으면 안 된다. 즉, 파이프는 항상 빈 칸만 차지해야 한다.
+
+파이프를 밀 수 있는 방향은 총 3가지가 있으며, →, ↘, ↓ 방향이다. 파이프는 밀면서 회전시킬 수 있다. 회전은 45도만 회전시킬 수 있으며, 미는 방향은 오른쪽, 아래, 또는 오른쪽 아래 대각선 방향이어야 한다.
+
+파이프가 가로로 놓여진 경우에 가능한 이동 방법은 총 2가지, 세로로 놓여진 경우에는 2가지, 대각선 방향으로 놓여진 경우에는 3가지가 있다.
+
+아래 그림은 파이프가 놓여진 방향에 따라서 이동할 수 있는 방법을 모두 나타낸 것이고, 꼭 빈 칸이어야 하는 곳은 색으로 표시되어져 있다.
+
+![가로](https://upload.acmicpc.net/0f445b26-4e5b-4169-8a1a-89c9e115907e/-/preview/) (가로)
+![세로](https://upload.acmicpc.net/045d071f-0ea2-4ab5-a8db-61c215e7e7b7/-/preview/) (세로)
+![대각선](https://upload.acmicpc.net/ace5e982-6a52-4982-b51d-6c33c6b742bf/-/preview/) (대각선)
+가장 처음에 파이프는 (1, 1)와 (1, 2)를 차지하고 있고, 방향은 가로이다. 파이프의 한쪽 끝을 (N, N)로 이동시키는 방법의 개수를 구해보자.
+
+### 입력
+첫째 줄에 집의 크기 N(3 ≤ N ≤ 16)이 주어진다. 둘째 줄부터 N개의 줄에는 집의 상태가 주어진다. 빈 칸은 0, 벽은 1로 주어진다. (1, 1)과 (1, 2)는 항상 빈 칸이다.
+
+### 출력
+첫째 줄에 파이프의 한쪽 끝을 (N, N)으로 이동시키는 방법의 수를 출력한다. 이동시킬 수 없는 경우에는 0을 출력한다. 방법의 수는 항상 1,000,000보다 작거나 같다.
+
+### Solution
+* **DP**
+* DP 백터 배열에 해당 칸에 올 수 있는 파이프 종류,방법 저장 
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+
+using namespace std;
+
+int main(){
+    int N;
+    int map[17][17]; //현재 파이프 (1,1)(1,2) -> 가로
+    vector<pair<int,int>> dp[17][17];
+    //방향 => 0: 가로, 1: 오른쪽 아래 대각선, 2: 세로
+    cin>>N;
+    for(int i=1; i<=N; i++){
+        for(int j=1; j<=N; j++){
+            cin>>map[i][j]; // 0:빈칸, 1:벽
+        }
+    }
+
+    dp[1][1].push_back({0,1});
+    dp[1][2].push_back({0,1});
+
+    int dir=0;
+    for(int i=1; i<=N; i++){
+        for(int j=3; j<=N; j++){
+            if(map[i][j]) continue;
+            for(int k=0; k<dp[i][j-1].size(); k++){ //가로
+                dir = dp[i][j-1][k].first;
+                if(dir==0 || dir==1){
+                    dp[i][j].push_back({0,dp[i][j-1][k].second});
+                }
+            }
+            for(int k=0; k<dp[i-1][j-1].size(); k++){ //대각선
+                if(map[i-1][j] || map[i][j-1]) continue; //여기가 벽이면 대각선 파이프 못 놓음
+                dp[i][j].push_back({1,dp[i-1][j-1][k].second});
+            }
+            for(int k=0; k<dp[i-1][j].size(); k++){ //세로
+                dir = dp[i-1][j][k].first;
+                if(dir==2 || dir==1){
+                    dp[i][j].push_back({2,dp[i-1][j][k].second});
+                }
+            }
+        }
+    }
+
+    cout<<dp[N][N].size();
+    
+    return 0;
+}
+```
