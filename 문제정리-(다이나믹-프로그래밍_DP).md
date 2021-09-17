@@ -773,3 +773,139 @@ int main(){
     return 0;
 }
 ```
+
+# 작업
+
+### 문제
+수행해야 할 작업 N개 (3 ≤ N ≤ 10000)가 있다. 각각의 작업마다 걸리는 시간(1 ≤ 시간 ≤ 100)이 정수로 주어진다.
+
+몇몇 작업들 사이에는 선행 관계라는 게 있어서, 어떤 작업을 수행하기 위해 반드시 먼저 완료되어야 할 작업들이 있다. 이 작업들은 번호가 아주 예쁘게 매겨져 있어서, K번 작업에 대해 선행 관계에 있는(즉, K번 작업을 시작하기 전에 반드시 먼저 완료되어야 하는) 작업들의 번호는 모두 1 이상 (K-1) 이하이다. 작업들 중에는, 그것에 대해 선행 관계에 있는 작업이 하나도 없는 작업이 반드시 하나 이상 존재한다. (1번 작업이 항상 그러하다)
+
+모든 작업을 완료하기 위해 필요한 최소 시간을 구하여라. 물론, 서로 선행 관계가 없는 작업들은 동시에 수행 가능하다.
+
+### 입력
+첫째 줄에 N이 주어진다.
+
+두 번째 줄부터 N+1번째 줄까지 N개의 줄이 주어진다. 2번째 줄은 1번 작업, 3번째 줄은 2번 작업, ..., N+1번째 줄은 N번 작업을 각각 나타낸다. 각 줄의 처음에는, 해당 작업에 걸리는 시간이 먼저 주어지고, 그 다음에 그 작업에 대해 선행 관계에 있는 작업들의 개수(0 ≤ 개수 ≤ 100)가 주어진다. 그리고 선행 관계에 있는 작업들의 번호가 주어진다.
+
+### 출력
+첫째 줄에 모든 작업을 완료하기 위한 최소 시간을 출력한다.
+
+### Solution
+* **DP**
+* 'K번 작업에 대해 선행 관계에 있는(즉, K번 작업을 시작하기 전에 반드시 먼저 완료되어야 하는) 작업들의 번호는 모두 1 이상 (K-1) 이하이다.' -> 이 조건이 있기 때문에, DP가능
+* 원래 선행작업 → '위상정렬'이라고 한다.
+
+```c++
+#include <iostream>
+#include <vector>
+using namespace std;
+int work[10001]={0};
+int dp[10001] = {0};
+vector<int> prework[10001];
+int main(){
+    int n, cnt=0, tmp=0, maxTime=0;
+    cin>>n;
+    for(int i=1; i<=n; i++){
+        cin>>work[i] >> cnt;
+        for(int j=0; j<cnt; j++){
+            cin>>tmp;
+            prework[i].push_back(tmp);
+        }
+    }
+
+    dp[1] = work[1];
+
+    for(int i=2; i<=n; i++){
+        dp[i] = work[i];
+        for(int j=0; j<prework[i].size(); j++){
+            dp[i] = max(dp[i], dp[prework[i][j]]+work[i]);
+        }
+        maxTime = max(maxTime, dp[i]);
+    }
+
+    cout<<maxTime<<endl;
+
+    return 0;
+}
+```
+
+# 괄호 추가하기 3
+
+### 문제
+길이가 N인 수식이 있다. 수식은 0보다 크거나 같고, 9보다 작거나 같은 정수와 연산자(+, -, ×)로 이루어져 있다. 곱하기의 연산자 우선순위가 더하기와 빼기보다 높기 때문에, 곱하기를 먼저 계산 해야 한다. 수식을 계산할 때는 왼쪽에서부터 순서대로 계산해야 한다. 예를 들어, 3+8×7-9×2의 결과는 41이다.
+
+수식에 괄호를 추가하면, 괄호 안에 들어있는 식은 먼저 계산해야 한다. 예를 들어, 3+8×7-9×2에 괄호를 (3+8)×7-(9×2)와 같이 추가했으면, 식의 결과는 59가 된다. 중첩된 괄호도 사용할 수 있고, 괄호 안에 여러 개의 연산자가 들어 있어도 된다. 즉, 3+((8×7)-9)×2, 3+((8×7)-(9×2)), (3+8)×(7-9×2) 모두 올바른 식이고, 결과는 97, 41, -121이다.
+
+수식이 주어졌을 때, 괄호를 적절히 추가해 만들 수 있는 식의 결과의 최댓값을 구하는 프로그램을 작성하시오. 추가하는 괄호 개수의 제한은 없으며, 추가하지 않아도 된다.
+
+### 입력
+첫째 줄에 수식의 길이 N(1 ≤ N ≤ 19)가 주어진다. 둘째 줄에는 수식이 주어진다. 수식에 포함된 정수는 모두 0보다 크거나 같고, 9보다 작거나 같다. 문자열은 정수로 시작하고, 연산자와 정수가 번갈아가면서 나온다. 연산자는 +, -, * 중 하나이다. 여기서 *는 곱하기 연산을 나타내는 × 연산이다. 항상 올바른 수식만 주어지기 때문에, N은 홀수이다.
+
+### 출력
+첫째 줄에 괄호를 적절히 추가해서 얻을 수 있는 결과의 최댓값을 출력한다. 정답은 2^31보다 작고, -2^31보다 크다.
+
+### Solution
+* **DP**
+* dp[i][j] -> i~j 구간에서의 최댓값
+* 보통의 경우라면 dp배열이 하나일 것이다.
+* 음수 * 음수가 최댓값이 될 경우를 고려하여 min_dp 배열도 만든 것이다.
+* climits를 include함으로써, INT_MIN, INT_MAX를 사용할 수 있다.
+* min_dp를 고려하지 않고, 초기화를 0으로 하면 안 된다....
+
+```c++
+#include <iostream>
+#include <algorithm>
+#include <vector>
+#include <climits>
+
+using namespace std;
+int n, max_dp[19][19], min_dp[19][19];
+int numArr[19];
+char opArr[19];
+int calc(char oper, int num1, int num2){
+    if(oper == '+') return num1+num2;
+    else if(oper == '-') return num1-num2;
+    else return num1*num2;
+}
+int main(){
+
+    fill_n(&max_dp[0][0], 19*19, INT_MIN);
+    fill_n(&min_dp[0][0], 19*19, INT_MAX);
+
+    cin>>n;
+    for(int i=0;i<n/2; i++){
+        cin>>numArr[i];
+        cin>>opArr[i];
+        max_dp[i][i] = numArr[i];
+        min_dp[i][i] = numArr[i];
+    }
+    cin>>numArr[n/2];
+    max_dp[n/2][n/2] = numArr[n/2];
+    min_dp[n/2][n/2] = numArr[n/2];
+
+    int dist=1;
+    vector<int> result;
+    while(dist<=n/2){
+        for(int i=0; i<=n/2-dist; i++){
+            for(int j=i; j<=i+dist-1; j++){
+                result.push_back(calc(opArr[j], max_dp[i][j], max_dp[j+1][i+dist]));
+                result.push_back(calc(opArr[j], max_dp[i][j], min_dp[j+1][i+dist]));
+                result.push_back(calc(opArr[j], min_dp[i][j], max_dp[j+1][i+dist]));
+                result.push_back(calc(opArr[j], min_dp[i][j], min_dp[j+1][i+dist]));
+
+                sort(result.begin(), result.end());
+                max_dp[i][i+dist] = max(max_dp[i][i+dist],result[3]);
+                min_dp[i][i+dist] = min(min_dp[i][i+dist],result[0]);
+                result.clear();
+            }
+        }
+
+        dist++;
+    }
+
+    cout<<max_dp[0][n/2];
+
+    return 0;
+}
+```
