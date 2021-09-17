@@ -8,6 +8,9 @@ cc : Algorithmic Problem Solving Strategies
 * [3.5](https://github.com/yjs03057/Algorithm-Study/wiki/3.5-%EB%B3%80%EC%88%98-%EB%B2%94%EC%9C%84%EC%9D%98-%EC%9D%B4%ED%95%B4) 변수 범위의 이해
 * [3.6](https://github.com/yjs03057/Algorithm-Study/wiki/3.6-%EC%8B%A4%EC%88%98-%EC%9E%90%EB%A3%8C%ED%98%95%EC%9D%98-%EC%9D%B4%ED%95%B4) 실수 자료형의 이해
 
+### ETC
+* [ios_base::sync_with_stdio(false); cin.tie(null); 구문을 추가해주는 이유](https://jaimemin.tistory.com/1521)
+
 ### 문제풀이정리
 #### 고다경
 * [문제정리](https://github.com/yjs03057/Algorithm-Study/wiki/%EA%B3%A0%EB%8B%A4%EA%B2%BD-%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC)
