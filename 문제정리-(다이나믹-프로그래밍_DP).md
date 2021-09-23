@@ -2712,7 +2712,7 @@ int main(){
 * **DP & 다익스트라**
 * ans1: 1 -> v1 -> v2 -> N
 * ans2: 1 -> v2 -> v1 -> N
-    => 이 두 경로 중 짧은거 선택 후, 가능한 경로라면 출력, 불가능하다면 -1 출력
+* => 이 두 경로 중 짧은거 선택 후, 가능한 경로라면 출력, 불가능하다면 -1 출력
 * long long 형식, visited[시작점] 초기화 안해줘서 처음엔 틀림!
 
 ```c++
@@ -2767,9 +2767,9 @@ int main(){
     ans1[0] = dijkstra(1,v1);
     ans2[0] = visited[v2];
     ans1[1] = dijkstra(v1,v2);
-    ans2[1] = dijkstra(v1,N);
+    ans2[1] = visited[N];
     ans1[2] = dijkstra(v2,N);
-    ans2[2] = dijkstra(v2,v1);
+    ans2[2] = visited[v1];
 
     if(ans1[0]+ans1[1]+ans1[2] < ans2[0]+ans2[1]+ans2[2]){
         if(ans1[0]==987654321 || ans1[1]==987654321 || ans1[2]==987654321){
