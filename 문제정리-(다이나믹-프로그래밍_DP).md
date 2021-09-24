@@ -41,6 +41,7 @@
 * [백준 주지수](#주지수)
 * [백준 특정한 최단 경로](#특정한-최단-경로)
 * [백준 플로이드](#플로이드)
+* [백준 운동](#운동)
 
 # 메모이제이션
 ### 정의
@@ -2859,6 +2860,60 @@ int main(){
         }
         cout<<endl;
     }
+
+    return 0;
+}
+```
+
+# 운동
+
+[백준1956](https://www.acmicpc.net/problem/1956)
+
+### Solution
+* **DP & 플로이드-와샬**
+* 사이클 최소합 -> visited[i][i]의 최소값
+
+```c++
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int V,E;
+int visited[401][401]; //visited[i][j]: i에서 j까지 가는데 거리
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+    int a,b,c;
+    int ans=987654321;
+
+    //입력
+    cin>>V>>E;
+    //초기화
+    for(int i=1; i<=V; i++){
+        for(int j=1; j<=V; j++) visited[i][j]=987654321;
+    }
+    for(int i=0; i<E; i++){
+        cin>>a>>b>>c;
+        visited[a][b] = c;
+    }
+
+    //최소 사이클 도로 길이의 합
+    for(int k=1; k<=V; k++){
+        for(int i=1; i<=V; i++){
+            for(int j=1; j<=V; j++){
+                if(visited[i][j] > visited[i][k]+visited[k][j]){
+                    visited[i][j] = visited[i][k]+visited[k][j];
+                }
+            }
+        }
+    }
+
+    //출력
+    for(int k=1; k<=V; k++){
+        ans = min(ans, visited[k][k]);
+    }
+    if(ans>=987654321) ans = -1;
+    cout<<ans;
 
     return 0;
 }
