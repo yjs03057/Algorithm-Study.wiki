@@ -42,6 +42,7 @@
 * [백준 특정한 최단 경로](#특정한-최단-경로)
 * [백준 플로이드](#플로이드)
 * [백준 운동](#운동)
+* [백준 타임머신](#타임머신)
 
 # 메모이제이션
 ### 정의
@@ -2918,3 +2919,72 @@ int main(){
     return 0;
 }
 ```
+
+# 타임머신
+
+[백준11657](https://www.acmicpc.net/problem/11657)
+
+### Solution
+* 그래프 간선에 음수가 있는 문제
+
+1. 1차 도전
+* 플로이드-와샬 알고리즘으로 도전
+* 찾은 반례는 모두 통과하지만 40%대에서 틀렸습니다.
+* 그래프 간선에서 음수 가중치가 있을 경우, 플로이드-와샬은 효율적이지 않다는 것을 알게됨.
+
+```c++
+#include <iostream>
+#include <cmath>
+using namespace std;
+int N,M;
+int visited[501][501];
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+    int A,B,C;
+
+    cin>>N>>M;
+
+    //초기화
+    for(int i=1; i<=N; i++){
+        for(int j=1; j<=N; j++) visited[i][j] = 987654321;
+    }
+
+    for(int i=0; i<M; i++){
+        cin>>A>>B>>C;
+        if(visited[A][B]>C) visited[A][B] = C;
+        // C=0:순간이동 C<0:타임머신으로 과거
+    }
+
+    for(int k=1; k<=N; k++){
+        for(int i=1; i<=N; i++){
+            for(int j=1; j<=N; j++){
+                if(visited[i][k]==987654321 || visited[k][j]==987654321) continue; //갈 수 없음
+
+                if(visited[i][j] > visited[i][k]+visited[k][j]){
+                    visited[i][j] = visited[i][k]+visited[k][j];
+                }
+            }
+        }
+    }
+
+    //출력
+    for(int i=1; i<=N; i++){
+        //1번 도시에서 어떤 도시로 가는 과정 중 무한히 과거 => -1
+        if(visited[i][i]<0 && abs(visited[1][i]) < abs(visited[i][i])){
+            cout<< -1;
+            return 0;
+        }
+    }
+
+    for(int i=2; i<=N; i++){
+        //해당 도시로 가는 경로가 없다면 => -1
+        if(visited[1][i] == 987654321) visited[1][i] = -1;
+        cout<<visited[1][i]<<'\n';
+    }
+
+    return 0;
+}
+```
+
+2. 2차 도전
