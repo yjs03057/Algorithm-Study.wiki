@@ -44,6 +44,7 @@
 * [백준 플로이드](#플로이드)
 * [백준 운동](#운동)
 * [백준 타임머신](#타임머신)
+* [백준 가장 긴 바이토닉 부분 수열](#가장-긴-바이토닉-부분-수열)
 
 # 메모이제이션
 ### 정의
@@ -3087,3 +3088,70 @@ int main(){
 }
 ```
 
+# 가장 긴 바이토닉 부분 수열
+
+[백준11054](https://www.acmicpc.net/problem/11054)
+
+### Solution
+* **DP & LIS**
+```
+1) 오른쪽,왼쪽 각 방향으로 증가하는 부분 수열 길이 구하기
+2) 특정 인덱스에서 양 방향으로 부분 수열의 길이의 합 -1
+
+
+Ex)    10
+       1 5 2 1 4 3 4 5 2 1
+
+   dp  1 1 2 1 3 3 4 5 2 1
+   dp2 1 5 2 1 4 3 3 3 2 1
+바이토닉 1 5 3 1 6 5 6 7 3 1 
+                     => ans: 7
+```
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+int main(){
+
+    int N;
+    int S[1000];
+    int ans=0;
+    int dp[1000]; // 오른쪽으로 증가하는 부분수열
+    int dp2[1000]; // 왼쪽으로 증가하는 부분수열
+
+    memset(dp, 0, sizeof(dp));
+    memset(dp2, 0, sizeof(dp2));
+    cin>>N;
+    for(int i=0; i<N; i++){
+        cin>>S[i];
+    }
+
+    dp[0]=1;
+    for(int i=1; i<N; i++){
+        dp[i]=1;
+        for(int j=i-1; j>=0; j--){
+            if(S[j]<S[i] && dp[i]<dp[j]+1){
+                dp[i] = dp[j]+1;
+            }
+        }
+    }
+
+    dp2[N-1]=1;
+    for(int i=N-2; i>=0; i--){
+        dp2[i]=1;
+        for(int j=i+1; j<N; j++){
+            if(S[j]<S[i] && dp2[i]<dp2[j]+1){
+                dp2[i] = dp2[j]+1;
+            }
+        }
+    }
+
+    for(int i=0; i<N; i++){
+        ans = max(ans, dp[i]+dp2[i]-1);
+    }
+    cout<<ans;
+
+    return 0;
+}
+```
