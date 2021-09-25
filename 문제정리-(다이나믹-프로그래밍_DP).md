@@ -45,6 +45,7 @@
 * [백준 운동](#운동)
 * [백준 타임머신](#타임머신)
 * [백준 가장 긴 바이토닉 부분 수열](#가장-긴-바이토닉-부분-수열)
+* [백준 미확인 도착지](#미확인-도착지)
 
 # 메모이제이션
 ### 정의
@@ -3151,6 +3152,186 @@ int main(){
         ans = max(ans, dp[i]+dp2[i]-1);
     }
     cout<<ans;
+
+    return 0;
+}
+```
+
+# 미확인 도착지
+
+[백준9370](https://www.acmicpc.net/problem/9370)
+
+### Solution
+* **다익스트라**
+* 특정 간선을 지나는가? => 가중치 홀수,짝수로 판별 가능
+
+1. 1차 도전
+* 최소거리일때, g-h를 지나는지 배열에 저장하면 된다고 생각했음
+* => 33%에서 틀렸습니다.
+
+```c++
+#include <iostream>
+#include <vector>
+#include <set>
+#include <queue>
+#include <cstring>
+using namespace std;
+int T,n,m,t;
+int s,g,h;
+int a,b,d;
+int x;
+vector<int> goals;
+set<int> ans;
+int visited[2001];
+bool gh_visited[2001];
+priority_queue<pair<pair<int,int>,bool>> pq; //<<-거리,목적지>,g-h방문여부>
+int cur,cost,n_cur,n_cost;
+bool gh;
+int main(){
+
+    cin>>T;
+    while(T>0){
+
+        cin>>n>>m>>t; //교차로, 도로, 목적지 후보 개수
+        cin>>s>>g>>h; //g-h 지나감
+
+        //초기화
+        vector<pair<int,int>> roads[2001]; //<거리,목적지>
+        goals.clear();
+        ans.clear();
+        for(int i=0; i<=n; i++) visited[i] = 2000000000;
+        memset(gh_visited, false, sizeof(gh_visited));
+
+        //도로
+        for(int i=0; i<m; i++){
+            cin>>a>>b>>d;
+            roads[a].push_back({d,b});
+            roads[b].push_back({d,a});
+        }
+        //목적지 후보
+        for(int i=0; i<t; i++){
+            cin>>x;
+            goals.push_back(x);
+        }
+
+        //시작점(s)에서 각 목적지 후보로 가는 최단경로 구하기
+        pq.push({{0,s},0});
+        visited[s]=0;
+        while(!pq.empty()){
+            cur = pq.top().first.second, cost = -pq.top().first.first;
+            gh=pq.top().second;
+            pq.pop();
+
+            if(cost==visited[cur] && gh_visited[cur]!=gh){
+                gh_visited[cur]=1;
+                continue;
+            }
+            if(cost>visited[cur]) continue;
+
+            for(int i=0; i<roads[cur].size(); i++){
+                n_cost=roads[cur][i].first;
+                n_cur=roads[cur][i].second;
+
+                if(visited[n_cur] >= cost+n_cost){ //최단거리 갱신
+                    visited[n_cur] = cost+n_cost;
+                    if((cur==g&&n_cur==h) || (cur==h&&n_cur==g)) gh = 1;
+                    gh_visited[n_cur] = gh;
+                    pq.push({{-(cost+n_cost),n_cur},gh});
+                }
+            }
+        }
+
+        //최단경로에 g-h 포함되어야 ans에 추가
+        for(int i=0; i<goals.size(); i++){
+            cur=goals[i];
+            if(gh_visited[cur]) ans.insert(cur);
+        }
+        for(auto p:ans) cout<<p<<' ';
+        T--;
+    }
+
+    return 0;
+}
+```
+
+2. 2차 도전
+* g-h 도로만 홀수로, 그 외는 짝수로 가중치를 두어 저장
+* 결과적으로 구해진 최단거리가 홀수일 경우, g-h를 지나는 것으로 판별 가능
+
+```c++
+#include <iostream>
+#include <vector>
+#include <set>
+#include <queue>
+using namespace std;
+int T,n,m,t;
+int s,g,h;
+int a,b,d;
+int x;
+set<int> goals;
+int visited[2001];
+priority_queue<pair<int,int>> pq; //<-거리,목적지>
+int cur,cost,n_cur,n_cost;
+int main(){
+
+    cin>>T;
+    while(T>0){
+
+        cin>>n>>m>>t; //교차로, 도로, 목적지 후보 개수
+        cin>>s>>g>>h; //g-h 지나감
+
+        //초기화
+        vector<pair<int,int>> roads[2001]; //<거리,목적지>
+        goals.clear();
+        for(int i=0; i<=n; i++) visited[i] = 2000000000;
+
+        //도로
+        for(int i=0; i<m; i++){
+            cin>>a>>b>>d;
+            //g-h 도로만 2*d-1 => 가중치 홀수
+            if((a==g&&b==h)||(a==h&&b==g)){
+                roads[a].push_back({2*d-1,b});
+                roads[b].push_back({2*d-1,a});
+                continue;
+            }
+            //그 외 => 가중치 짝수
+            roads[a].push_back({d*2,b});
+            roads[b].push_back({d*2,a});
+        }
+        //목적지 후보
+        for(int i=0; i<t; i++){
+            cin>>x;
+            goals.insert(x);
+        }
+
+        //시작점(s)에서 각 목적지 후보로 가는 최단경로 구하기
+        pq.push({0,s});
+        visited[s]=0;
+        while(!pq.empty()){
+            cur = pq.top().second, cost = -pq.top().first;
+            pq.pop();
+
+            if(cost>visited[cur]) continue;
+
+            for(int i=0; i<roads[cur].size(); i++){
+                n_cost=roads[cur][i].first;
+                n_cur=roads[cur][i].second;
+
+                if(visited[n_cur] > cost+n_cost){ //최단거리 갱신
+                    visited[n_cur] = cost+n_cost;
+                    pq.push({-(cost+n_cost),n_cur});
+                }
+            }
+        }
+
+        //최단경로에 g-h 포함되어야 ans에 추가
+        for(auto gg: goals){
+            //홀수면 g-h지난 것
+            if(visited[gg]%2!=0) cout<<gg<<' ';
+        }
+
+        T--;
+    }
 
     return 0;
 }
