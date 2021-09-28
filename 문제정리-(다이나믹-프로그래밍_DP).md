@@ -46,6 +46,7 @@
 * [백준 타임머신](#타임머신)
 * [백준 가장 긴 바이토닉 부분 수열](#가장-긴-바이토닉-부분-수열)
 * [백준 미확인 도착지](#미확인-도착지)
+* [백준 태상이의 훈련소 생활](#태상이의-훈련소-생활)
 
 # 메모이제이션
 ### 정의
@@ -3332,6 +3333,51 @@ int main(){
 
         T--;
     }
+
+    return 0;
+}
+```
+
+# 태상이의 훈련소 생활
+
+[백준 19951](https://www.acmicpc.net/problem/19951)
+
+### Solution
+* **누적합**
+* O(N^2)는 시간초과
+* => O(N)으로 풀 수 있는 방법을 찾아야 함.
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+int N,M;
+int a,b,k;
+int height[100001];
+int order[100001][2]; //i부터 시작-> [i][0]=k, i까지->[i][1]=k
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+    memset(height, 0, sizeof(height));
+    memset(order, 0, sizeof(order));
+
+    cin>>N>>M;
+    for(int i=1; i<=N; i++){
+        cin>>height[i];
+    }
+    for(int i=0; i<M; i++){
+        cin>>a>>b>>k;
+        order[a][0] += k;
+        order[b][1] += k;
+    }
+    int sum=0; // 구간동안 변경해줄 값 저장
+    for(int i=1; i<=N; i++){
+        sum += order[i][0];
+        height[i] += sum;
+        sum -= order[i][1];
+    }
+
+    for(int i=1; i<=N; i++) cout<<height[i]<<' ';
 
     return 0;
 }
