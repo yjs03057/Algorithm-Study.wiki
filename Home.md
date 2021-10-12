@@ -13,7 +13,7 @@ cc : Algorithmic Problem Solving Strategies
 
 ### 문제풀이정리
 #### 고다경
-* [문제정리 (BFS/DFS/그래프/트리)](https://github.com/yjs03057/Algorithm-Study/wiki/%EA%B3%A0%EB%8B%A4%EA%B2%BD-%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC)
+* [문제정리 (BFS/DFS/그래프/트리)](https://github.com/yjs03057/Algorithm-Study/wiki/%EA%B3%A0%EB%8B%A4%EA%B2%BD-%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC-(BFS-DFS-%EA%B7%B8%EB%9E%98%ED%94%84-%ED%8A%B8%EB%A6%AC))
 * [문제정리 (다이나믹 프로그래밍_DP)](https://github.com/yjs03057/Algorithm-Study/wiki/%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC-(%EB%8B%A4%EC%9D%B4%EB%82%98%EB%AF%B9-%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D_DP))
 * [문제정리 (구현/브루트포스/스택/투포인터/분할정복)](https://github.com/yjs03057/Algorithm-Study/wiki/%EA%B3%A0%EB%8B%A4%EA%B2%BD-%EB%AC%B8%EC%A0%9C%EC%A0%95%EB%A6%AC2-(%EA%B5%AC%ED%98%84-%EB%B8%8C%EB%A3%A8%ED%8A%B8%ED%8F%AC%EC%8A%A4-%EC%8A%A4%ED%83%9D-%ED%88%AC%ED%8F%AC%EC%9D%B8%ED%84%B0-%EB%B6%84%ED%95%A0%EC%A0%95%EB%B3%B5))
 * [문제정리 (프로그래머스)](https://github.com/yjs03057/Algorithm-Study/wiki/%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%A8%B8%EC%8A%A4-%EB%AC%B8%EC%A0%9C-%EC%A0%95%EB%A6%AC)
