@@ -37,6 +37,7 @@
 * [백준 소문난 칠공주](#소문난-칠공주)
 * [백준 텀 프로젝트](#텀-프로젝트)
 * [백준 등수 찾기](#등수-찾기)
+* [백준 양 구출 작전](#양-구출-작전)
 
 **그래프**
 * [백준 별자리 만들기](#별자리-만들기)
@@ -6519,6 +6520,70 @@ int main(){
     DFS(S);
     //거리재기
     cout<<(Route(S)-1)*2; // 시작점 빼주기
+
+    return 0;
+}
+```
+
+# 양 구출 작전
+
+### Solution
+* **DFS**
+
+1. 1차 시도
+* **DFS**
+* leaf노드까지 내려가지 않고, for문으로 방문하지 않은 섬마다 DFS돌기
+* => 44% 시간초과
+
+```c++
+#include <iostream>
+using namespace std;
+int N;
+long long ans=0;
+char isl_type[123457];
+long long animals[123457];
+int bridge[123457];
+bool movetoone(int cur, long long num){
+    bool ret=true;
+    if(cur==1){
+        ans += num;
+        return true;
+    }
+    //늑대 섬
+    if(isl_type[cur]=='W'){
+        if(animals[cur]>=num){
+            animals[cur] -= num;
+            num=0;
+            return false;
+        }
+        else{
+            num -= animals[cur];
+            animals[cur]=0;
+        }
+    }
+    //양 섬
+    else{
+        num += animals[cur];
+        animals[cur] = 0;
+    }
+    //이동
+    ret = movetoone(bridge[cur],num);
+    return ret;
+}
+int main(){
+
+    cin>>N;
+    for(int i=2; i<=N; i++){
+        cin>>isl_type[i]>>animals[i]>>bridge[i];
+    }
+
+    for(int i=2; i<=N; i++){
+        if(isl_type[i]=='S' && animals[i]>0){
+            movetoone(i,0);
+        }
+    }
+
+    cout<<ans;
 
     return 0;
 }
