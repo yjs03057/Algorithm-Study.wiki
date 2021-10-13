@@ -38,6 +38,7 @@
 * [백준 텀 프로젝트](#텀-프로젝트)
 * [백준 등수 찾기](#등수-찾기)
 * [백준 양 구출 작전](#양-구출-작전)
+* [백준 벽 부수고 이동하기](#벽-부수고-이동하기)
 
 **그래프**
 * [백준 별자리 만들기](#별자리-만들기)
@@ -6638,6 +6639,79 @@ int main(){
     }
 
     cout<<ans;
+
+    return 0;
+}
+```
+
+# 벽 부수고 이동하기
+
+[백준2206](https://www.acmicpc.net/problem/2206)
+
+### Solution
+* **BFS**
+
+1. 1차 도전
+* **BFS**
+* 벽 하나씩 제거하며 각각 BFS돌기
+* =>시간초과
+```c++
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+int N,M, ans=987654321;
+string map[1000];
+int route[4][2] = {{0,1},{1,0},{0,-1},{-1,0}};
+vector<pair<int,int>> walls;
+int visited[1000][1000];
+int BFS(){
+    // (1,1) -> (N,M)
+    int x,y,dx,dy;
+    queue<pair<int,int>> q;
+    q.push({0,0});
+    visited[0][0]=1;
+    while(!q.empty()){
+        x=q.front().first, y=q.front().second;
+        q.pop();
+        for(int i=0; i<4; i++){
+            dx=x+route[i][0], dy=y+route[i][1];
+            if(dx<0||dy<0||dx>=N||dy>=M) continue;
+            if(map[dx][dy]=='1') continue;
+            if(visited[dx][dy]>visited[x][y]+1){
+                visited[dx][dy] = visited[x][y]+1;
+                q.push({dx,dy});
+            }
+        }
+    }
+    return visited[N-1][M-1];
+}
+void init_visited(){
+    for(int i=0; i<1000; i++){
+        for(int j=0; j<1000; j++) visited[i][j]=987654321;
+    }
+}
+int main(){
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+    cin>>N>>M;
+    for(int i=0; i<N; i++){
+        cin>>map[i];
+        for(int j=0; j<M; j++){
+            if(map[i][j]=='1') walls.push_back({i,j});
+        }
+    }
+
+    //벽을 한 개까지 부수고 이동할 수 있음
+    for(int i=0; i<walls.size(); i++){
+        map[walls[i].first][walls[i].second] = '0';
+        init_visited();
+        ans = min(ans,BFS());
+        map[walls[i].first][walls[i].second] = '1';
+    }
+    if(walls.empty()) ans = min(ans,BFS());
+    if(ans==987654321) cout<<-1;
+    else cout<<ans;
 
     return 0;
 }
