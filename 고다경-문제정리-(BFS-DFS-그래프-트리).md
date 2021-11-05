@@ -55,6 +55,7 @@
 * [백준 트리](#트리)
 * [백준 전단지 돌리기](#전단지-돌리기)
 * [백준 문제집](#문제집)
+* [백준 친구비](#친구비)
 
 **트리**
 * [백준 트리와 쿼리](#트리와-쿼리)
@@ -6115,6 +6116,77 @@ int main(){
         cout<<"IMPOSSIBLE";
     }
     else cout<<ans;
+
+    return 0;
+}
+```
+
+# 친구비
+
+[백준16562](https://www.acmicpc.net/problem/16562)
+
+### Solution
+
+```c++
+#include <iostream>
+#include <vector>
+#include <cstring>
+#include <algorithm>
+using namespace std;
+int N,M,k, paid=0;
+int fee[10001];
+vector<pair<int,pair<int,int>>> friends;
+int parent[10001];
+bool visited[10001];
+
+int find(int u){
+    if(u==parent[u]) return u;
+
+    return find(parent[u]);
+}
+void merge(int u, int v){
+    u = find(u);
+    v = find(v);
+    if (u == v)
+        return;
+    parent[u] = v;
+    fee[u] = fee[v] = min(fee[u],fee[v]);
+    return;
+}
+
+int main(){
+    int v,w,cost;
+
+    cin>>N>>M>>k;
+    for(int i=1; i<N+1; i++){
+        cin>>fee[i];
+        parent[i]=i;
+    }
+    for(int i=0; i<M; i++){
+        cin>>v>>w;
+        cost=min(fee[v],fee[w]);
+        fee[v]=fee[w]=cost;
+        friends.push_back({cost,{v,w}});
+    }
+    sort(friends.begin(), friends.end());
+
+    for(int i=0; i<M; i++){
+        cost=friends[i].first;
+        v=friends[i].second.first, w=friends[i].second.second;
+        if(find(v)==find(w)) continue;
+        merge(v,w);
+    }
+
+    memset(visited, false, sizeof(visited));
+    for(int i=1; i<N+1; i++){
+        int nxt=find(i);
+        if(visited[nxt]) continue;
+        paid += fee[i];
+        visited[nxt] = 1;
+    }
+
+    if(paid>k) cout<<"Oh no";
+    else cout<<paid;
 
     return 0;
 }
