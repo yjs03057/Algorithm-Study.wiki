@@ -47,6 +47,7 @@
 * [백준 가장 긴 바이토닉 부분 수열](#가장-긴-바이토닉-부분-수열)
 * [백준 미확인 도착지](#미확인-도착지)
 * [백준 태상이의 훈련소 생활](#태상이의-훈련소-생활)
+* [백준 UNIST는 무엇의 약자일까?](#UNIST는-무엇의-약자일까?)
 
 # 메모이제이션
 ### 정의
@@ -3378,6 +3379,83 @@ int main(){
     }
 
     for(int i=1; i<=N; i++) cout<<height[i]<<' ';
+
+    return 0;
+}
+```
+
+# UNIST는 무엇의 약자일까?
+
+### Solution
+
+1. 1차 도전
+* **DFS** 재귀함수 사용 -> 100001 depth까지 들어갈 수 있으므로 말이 안 되는 방법이였음
+* => 시간 초과
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+int N, ans=0;
+string unist="UNIST";
+int arr[100001][5][5]; //arr[k][i][j]: k번째 단어로 (UNIST 인덱스 i~j까지) 만들 수 있는 개수
+void UNIST(int k, int idx){ //k번째 단어, idx:다음 봐야할 인덱스
+    if(idx==5){
+        ans = (ans+1)%1000000007;
+        return;
+    }
+    //못 만드는 조합
+    if(k>=N){
+        return;
+    }
+
+    for(int j=idx; j<5; j++){
+        if(arr[k][idx][j]){
+            UNIST(k+1,j+1);
+        }
+    }
+    UNIST(k+1,idx); //이 단어 스킵
+
+    return;
+}
+int main(){
+    //UNIST 만들기
+    string s;
+    int idx=0;
+    memset(arr, 0, sizeof(arr));
+
+    cin>>N;
+    for(int i=0; i<N; i++){
+        cin>>s;
+        for(int j=0; j<5; j++){ //UNIST
+            idx=0;
+            for(int k=0; k<s.size(); k++){
+                if(s[k]==unist[j+idx]){
+                    arr[i][j][j+idx]=1;
+                    idx++;
+                }
+                else break;
+            }
+        }
+    }
+
+    //print
+//    for(int k=0; k<N; k++){
+//        cout<<k+1<<endl;
+//        for(int i=0; i<5; i++){
+//            for(int j=0; j<5; j++){
+//                cout<<arr[k][i][j]<<' ';
+//            }
+//            cout<<endl;
+//        }
+//        cout<<endl;
+//    }
+
+    //UNIST 조합 만들기
+    for(int i=0; i<N; i++){
+        UNIST(i,0);
+    }
+
+    cout<<ans%1000000007;
 
     return 0;
 }
