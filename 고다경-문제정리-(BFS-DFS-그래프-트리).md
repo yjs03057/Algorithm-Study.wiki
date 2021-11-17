@@ -58,6 +58,7 @@
 * [백준 문제집](#문제집)
 * [백준 친구비](#친구비)
 * [백준 미로만들기](#미로만들기)
+* [백준 얼어붙은 스프링쿨러](#스프링쿨러)
 
 **트리**
 * [백준 트리와 쿼리](#트리와-쿼리)
@@ -6378,6 +6379,77 @@ int main(){
 //    }
 
     cout<<black[n][n];
+
+    return 0;
+}
+```
+
+# 얼어붙은 스프링쿨러
+
+[백준 9279](https://www.acmicpc.net/problem/9279)
+
+### Solution
+* **그래프**
+* 50%에서 틀렸습니다 코드
+
+```c++
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <cstring>
+using namespace std;
+int T,N,C;
+int u,v,w,ans;
+int visited[1001]; //해당 노드까지 잠그는데 필요한 힘
+vector<pair<int,int>> node[1001];  // <dest,power>
+
+void init(){
+    ans=987654321;
+    for(int i=0; i<1001; i++){
+        visited[i]=987654321;
+        node[i].clear();
+    }
+    return;
+}
+int DFS(int cur, int power){
+    int nxt, ret=0, cost;
+    visited[cur] = power;
+
+    for(int i=0; i<node[cur].size(); i++){
+        nxt = node[cur][i].first, cost = node[cur][i].second;
+
+        if(visited[nxt]!=987654321){
+            continue;  //이미 방문
+        }
+
+        ret += DFS(nxt, cost);
+    }
+    if(ret !=0 && ret<visited[cur]) visited[cur] = ret;
+
+    return visited[cur];
+}
+int main(){
+    cin>>T; // ? 종료 조건 무엇
+
+    while(T--){
+        //init
+        init();
+
+        cin>>N>>C; //노드 개수, 중앙 노드
+        for(int i=0; i<N-1; i++){
+            cin>>u>>v>>w;
+            node[u].push_back({v,w});
+            node[v].push_back({u,w});
+        }
+
+        //C->시작 노드
+        ans = DFS(C, 987654322);
+        cout<<ans<<'\n';
+    }
+
+//    for(int i=1; i<1000; i++){
+//        cout<<i<<' '<<i+1<<' '<<i+1<<endl;
+//    }
 
     return 0;
 }
