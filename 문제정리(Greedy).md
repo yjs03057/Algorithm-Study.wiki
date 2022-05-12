@@ -12,6 +12,7 @@
 * [백준 택배](#택배)
 * [백준 보석 도둑](#보석-도둑)
 * [백준 크게 만들기](#크게-만들기)
+* [백준 과제](#과제)
 
 
 ***
@@ -792,3 +793,60 @@ int main(){
 }
 ```
 
+# 과제
+
+[백준13904](https://www.acmicpc.net/problem/13904)
+
+### Solution
+* **그리디 알고리즘**
+* priority_queue -> 자동정렬
+* 처음에 set을 썼는데 , 중복된 점수는 얻지 못하는 문제가 있었음
+
+```c++
+#include <iostream>
+#include <queue>
+#include <algorithm>
+using namespace std;
+
+int N,d,w,ans=0, max_day=0;
+priority_queue<int> pq[1001];
+priority_queue<int> scores; //획득한 점수들
+int cur, spare_day=0;
+
+int main(){
+
+    cin>>N;
+    for(int i=0; i<N; i++){
+        cin>>d>>w; // 마감일, 점수
+        max_day = max(max_day,d);
+        pq[d].push(w);
+    }
+
+    spare_day=0;
+    for(int i=1; i<=max_day; i++){
+        // i 일차
+        spare_day++;
+        //
+        while(!pq[i].empty()){
+            cur = pq[i].top();
+            pq[i].pop();
+            //cout<<cur<<" push\n";
+            scores.push(-cur);
+            spare_day--;
+        }
+        while(scores.size() > i){ //과제 하루에 하나 완료 맞춰주기 위함
+            //cout<<scores.top()<<" pop\n";
+            scores.pop();
+        }
+    }
+
+    while (!scores.empty()){
+        ans += -scores.top();
+        scores.pop();
+    }
+
+    cout<<ans;
+
+    return 0;
+}
+```
