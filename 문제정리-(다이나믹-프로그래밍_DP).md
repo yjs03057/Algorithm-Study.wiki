@@ -48,6 +48,7 @@
 * [백준 미확인 도착지](#미확인-도착지)
 * [백준 태상이의 훈련소 생활](#태상이의-훈련소-생활)
 * [백준 UNIST는 무엇의 약자일까?](#UNIST는-무엇의-약자일까?)
+* [백준 도로의 개수](#도로의-개수)
 
 # 메모이제이션
 ### 정의
@@ -3533,3 +3534,78 @@ int main(){
 }
 ```
 
+# 도로의 개수
+
+[백준 1577](https://www.acmicpc.net/problem/1577)
+
+### Solution
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+int N,M,K;
+int a,b,c,d;
+long long map[101][101];
+long long road[101][101][2]; //공사중 도로 저장 [][][0]: 가로방향 공사, [][][1]: 세로방향 공사
+void print(){
+    for(int i=0; i<=M; i++) {
+        for (int j = 0; j <= N; j++) {
+            cout<<map[i][j]<<'\t';
+        }
+        cout<<endl;
+    }
+}
+
+int main(){
+    memset(map,0,sizeof(map));
+    memset(road, 0, sizeof(road));
+
+    cin>>N>>M>>K;
+
+    //공사중인 도로
+    for(int i=0; i<K; i++){
+        cin>>b>>a>>d>>c;
+        if(a==c){ //가로 끊김
+            road[a][max(b,d)][0] = 1;
+        }
+        if(b==d){ //세로 끊김
+            road[max(a,c)][b][1] = 1;
+        }
+    }
+
+    //initialize
+    map[0][0] = 1;
+    for(int i=1; i<=N; i++){
+        if(road[0][i][0]==0){
+            map[0][i] = 1;
+        }
+        else{
+            break;
+        }
+    }
+    for(int i=1; i<=M; i++){
+        if(road[i][0][1]==0){
+            map[i][0] = 1;
+        }
+        else{
+            break;
+        }
+    }
+
+    //calc
+    for(int i=1; i<=M; i++){
+        for(int j=1; j<=N; j++){
+            if(!road[i][j][0]) map[i][j] += map[i][j-1]; //왼
+            if(!road[i][j][1]) map[i][j] += map[i-1][j]; //아래
+        }
+    }
+    //print();
+
+    cout<< map[M][N];
+
+    return 0;
+}
+
+```
