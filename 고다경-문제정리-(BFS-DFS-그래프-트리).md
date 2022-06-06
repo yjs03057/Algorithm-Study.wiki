@@ -43,6 +43,7 @@
 * [백준 불!](#불!)
 * [백준 새로운 하노이 탑](#새로운-하노이-탑)
 * [백준 교환](#교환)
+* [움직이는 미로 탈출](#움직이는-미로-탈출)
 
 **그래프**
 * [백준 별자리 만들기](#별자리-만들기)
@@ -6526,6 +6527,119 @@ int main(){
         }
     }
     cout<<N;
+
+    return 0;
+}
+
+```
+
+# 움직이는 미로 탈출
+
+[백준 16954](https://www.acmicpc.net/problem/16954)
+
+### Solution
+* **BFS**
+* 현재 위치에 서있기도 가능하다는 점 주의!!
+
+```
+반례)
+입력:
+..###.##
+##...#.#
+..#.#..#
+#.#...#.
+.#...#.#
+.#.#..##
+#..#..#.
+..#....#
+출력: 1
+```
+
+```c++
+#include <iostream>
+#include <queue>
+
+using namespace std;
+
+string map[9];
+int route[8][2] = {{0,1},{1,0},{0,-1},{-1,0}
+                    ,{1,1},{-1,-1},{-1,1},{1,-1}};
+queue<pair<int,int>> q;
+//bool visited[8][8];
+void print(){
+
+    cout<<"print\n";
+    for(int i=0; i<8; i++){
+        for(int j=0; j<8; j++){
+            cout<<map[i][j]<<' ';
+        }
+        cout<<endl;
+    }
+
+    return;
+}
+int main(){
+    int ans=0,x,y,dx,dy,qsize;
+    bool flag=0;
+//    memset(visited,false,sizeof(visited));
+    for(int i=0; i<8; i++){
+        for(int j=0; j<8; j++) cin>>map[i][j];
+    }
+
+    //왼쪽 아랫 칸 -> 오른쪽 윗 칸
+    q.push({7,0});
+    map[7][0] = 'O';
+//    visited[7][0]=1;
+
+    while(!q.empty()){
+        qsize = q.size();
+        while(qsize>0) {
+            x = q.front().first, y = q.front().second;
+            q.pop();
+            qsize--;
+            if (x == 0 && y == 7) {
+                ans = 1;
+                flag=1;
+                break;
+            }
+            if (map[x][y] != 'O') {
+                //캐릭터가 이동한 곳으로 벽이 이동한 경우
+                continue;
+            }
+//            cout << "------------";
+//            cout << "(x,y): " << x << ", " << y << endl;
+
+            //1. 욱제 캐릭터 이동
+            //인접한 한 칸, 대각선 방향, 현재 위치에 서있기
+            for (int i = 0; i < 8; i++) {
+                dx = x + route[i][0], dy = y + route[i][1];
+                if (dx < 0 || dy < 0 || dx > 7 || dy > 7) continue;
+                if (map[dx][dy] != '.') continue;
+                map[dx][dy] = 'O';
+//                visited[dx][dy]=1;
+                q.push({dx, dy});
+            }
+            q.push({x, y});
+        }
+        if(flag) break;
+//        print();
+
+
+        //2. 벽 이동 - 아래 행으로 한 칸씩
+        for(int i=7; i>=0; i--){
+            for(int j=0; j<8; j++){
+                if(map[i][j]=='#'){
+                    map[i][j] = '.';
+                    map[i+1][j] = '#';
+                }
+            }
+        }
+//        print();
+    }
+
+
+
+    cout<<ans;
 
     return 0;
 }
