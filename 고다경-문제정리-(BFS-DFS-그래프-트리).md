@@ -42,6 +42,7 @@
 * [백준 치즈](#치즈)
 * [백준 불!](#불!)
 * [백준 새로운 하노이 탑](#새로운-하노이-탑)
+* [백준 교환](#교환)
 
 **그래프**
 * [백준 별자리 만들기](#별자리-만들기)
@@ -6453,4 +6454,80 @@ int main(){
 
     return 0;
 }
+```
+
+# 교환
+
+[백준 1039](https://www.acmicpc.net/problem/1039)
+
+### Solution
+* **BFS**
+```
+반례 )
+Input 31299 2
+Output 99231
+Input 2133 2
+Output3321
+ * */
+```
+
+```c++
+#include <iostream>
+#include <string>
+#include <queue>
+#include <cstring>
+using namespace std;
+
+string N,tmpN,orgN,ans;
+int K,Nsize;
+queue<string> q;
+bool visited[1000001];
+int main(){
+
+    cin>>N>>K;
+    Nsize=N.size();
+    orgN = N;
+    q.push(N);
+    int maxnum;
+    while(K>0) {
+        memset(visited, false, sizeof(visited));
+        maxnum= -1;
+        int qsize = q.size();
+
+        while (qsize>0) {
+            N = q.front();
+            q.pop();
+            qsize--;
+
+            for (int i = 0; i < Nsize - 1; i++) {
+                for (int j = i + 1; j < Nsize; j++) {
+                    tmpN = N;
+                    char c = tmpN[i];
+                    tmpN[i] = tmpN[j];
+                    tmpN[j] = c;
+
+                    if (tmpN[0] == '0' || visited[stoi(tmpN)]) continue;
+                    visited[stoi(tmpN)] = 1;
+                    q.push(tmpN);
+                    maxnum = max(maxnum,stoi(tmpN));
+
+                    //cout << tmpN << endl;
+                }
+            }
+        }
+        K--;
+        //cout<<"MaxNum: "<<maxnum<<endl;
+
+        if (maxnum == -1) {
+            N = "-1";
+        }
+        else{
+            N = to_string(maxnum);
+        }
+    }
+    cout<<N;
+
+    return 0;
+}
+
 ```
