@@ -49,6 +49,7 @@
 * [백준 태상이의 훈련소 생활](#태상이의-훈련소-생활)
 * [백준 UNIST는 무엇의 약자일까?](#UNIST는-무엇의-약자일까?)
 * [백준 도로의 개수](#도로의-개수)
+* [백준 합분해](#합분해)
 
 # 메모이제이션
 ### 정의
@@ -3608,4 +3609,41 @@ int main(){
     return 0;
 }
 
+```
+
+# 합분해
+
+[백준 2225](https://www.acmicpc.net/problem/2225)
+
+### Solution
+
+```c++
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+int N,K;
+int dp[201][201]; //dp[i][j]: 숫자 j개로 i를 만들 수 있는 경우의 수
+int main(){
+
+    memset(dp,0,sizeof(dp));
+    cin>>N>>K;
+    for(int i=0; i<N+1; i++){
+        dp[i][1] = 1;
+    }
+
+    for(int i=1; i<K+1; i++){ //개수
+        for(int j=0; j<N+1; j++){ //만들어야 할 숫자
+            //cout<<"dp["<<j<<"]["<<i<<"] ";
+            for(int q=0; q<=j; q++){
+                dp[j][i] = (dp[j][i] + dp[j-q][i-1]) % 1000000000;
+            }
+            //cout<<dp[j][i]<<endl;
+        }
+    }
+
+    cout<<dp[N][K];
+
+    return 0;
+}
 ```
